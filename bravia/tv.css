@@ -1,0 +1,37 @@
+#appTray,#catalog{color:#ffdd3a;font:600 1.32cqw Body}
+#ui header{gap:1.05cqw}
+#ui nav{gap:1.16cqw}
+#ui form{min-width:0}
+.matches{padding:3cqw 4cqw}
+.matches h1{font-size:4.25cqw;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;margin:1cqw 0 1.8cqw}
+.matches p{max-width:46cqw;margin-top:3cqw}
+.matchrail{display:flex;gap:1.55cqw;margin:2cqw 0 1.2cqw}
+.matchrail button{width:16.9cqw;text-align:left}
+.matchrail img{width:100%;object-fit:contain;height:16cqw;background:#08080a88}
+.matchrail b,.matchrail small,.online .allrow span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.matchrail small{color:#ccc}
+.online .allrow span{max-width:38cqw}
+.online .allrow em{font:2.25cqw Lead;color:#ffdd3a}
+.credit{font-size:1.12cqw;color:#ccc;margin-left:.5cqw}
+dialog h2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* ---- Motion pack, TV path: all rules scoped to the discovery hub (#ui/#tv) so edition.css is untouched ---- */
+/* focus must read from 3 m: thicker ring, same scale+glow as find.css (TV sets focus without :focus-visible) */
+#tv button:focus,#tv a:focus{outline-width:.3cqw;outline-offset:.25cqw}
+#ui .pick:focus{scale:1.04}
+#ui .buttons button:focus,#ui .formats button:focus,#ui .shelfTitle button:focus,#ui .cta:focus,#ui .checkoption:focus,#ui .library button:focus,dialog .dismiss:focus{scale:1.06}
+#ui .channels button:focus{scale:1.03}
+#ui nav button:focus{scale:1.08}
+#ui .track:focus,#ui .games button:focus,dialog .option:focus,dialog .allrow:focus-within{translate:.6cqw 0}
+#ui .pick:focus::after,#ui .buttons button:focus::after,#ui .formats button:focus::after,#ui .shelfTitle button:focus::after,#ui .cta:focus::after,#ui .channels button:focus::after,#ui .checkoption:focus::after,dialog .dismiss:focus::after{opacity:1}
+/* cheaper glow raster on the Mali-G31 */
+#ui .pick::after,#ui .buttons button::after,#ui .formats button::after,#ui .shelfTitle button::after,#ui .cta::after,#ui .channels button::after,#ui .checkoption::after,dialog .dismiss::after{box-shadow:0 0 .9cqw .15cqw #ffdd3aaa}
+/* prepare.py forces .pick delay 0 !important: restore the 1..5 stagger (higher specificity wins) */
+#ui .rail .pick:nth-child(1){animation-delay:0ms!important}
+#ui .rail .pick:nth-child(2){animation-delay:40ms!important}
+#ui .rail .pick:nth-child(3){animation-delay:80ms!important}
+#ui .rail .pick:nth-child(4){animation-delay:120ms!important}
+#ui .rail .pick:nth-child(5){animation-delay:160ms!important}
+#ui .rail .pick{animation-duration:.26s!important}
+/* long wipes/streaks: single small layers, shorter on TV; no backdrop fade */
+dialog[open]::backdrop{animation:none}
+@media (prefers-reduced-motion:reduce){#ui *,#ui *::before,#ui *::after,dialog,dialog *{animation:none!important;transition:none!important}}

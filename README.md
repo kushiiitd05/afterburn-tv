@@ -2,6 +2,16 @@
 
 Afterburn replaces the "scroll through six apps to find one film" routine with one screen: type or speak a title and it searches across the streaming apps installed on the TV, ranks the results with a pooled recommendation engine, and deep-links straight into the right app. It also carries live NBA and F1 pages, a sandboxed TV browser, a PS4/PS5 HDMI page and per-category motion and sound. It is a personal project built for a real 2 GB, 32-bit ARM BRAVIA, and it is written as pure Java plus local HTML/CSS/JS with no native code.
 
+## Install on your TV
+
+Free, no account, remote only. Full guide for non-technical and technical setups: **[docs/INSTALL.md](docs/INSTALL.md)**.
+
+1. **Settings → System → About**, press **Android TV OS build** 7 times ("You are now a developer!").
+2. Install **Downloader** from the Play Store, then allow it under **Settings → Apps → Security & restrictions → Unknown sources**.
+3. In Downloader, open `github.com/kushiiitd05/afterburn-tv/releases`, pick **Afterburn-preview.apk**, **Install**, **Open**.
+
+With a computer: `adb install -r Afterburn-preview.apk`. Made on a Sony BRAVIA (Android 14); installs on Android TV / Google TV 11+.
+
 ## Features
 
 - **Unified search across installed apps** with deep links (Netflix, Prime Video, Hotstar, Crunchyroll, Apple TV, YouTube, Spotify and others), plus online catalogs (Wikipedia, TVmaze, iTunes Search).

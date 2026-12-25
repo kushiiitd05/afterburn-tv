@@ -8,7 +8,7 @@ Afterburn replaces the "scroll through six apps to find one film" routine with o
 |---|---|
 | ![Movies](docs/img/movies.png) | ![Where to watch](docs/img/where-to-watch.png) |
 
-*Screenshots use the placeholder artwork that ships in this repository.*
+*These screenshots show the placeholder artwork that ships in this repository. On the TV, the app replaces it with real pictures within a minute or two of the first start.*
 
 ## Install on your TV
 
@@ -48,7 +48,7 @@ One WebView renders local pages; `bravia/prepare.py` patches them for TV and `bu
 | Metric | Result |
 |---|---|
 | Moving through a section (0.7, 8 presses, median of 3 runs) | 7% (F1) to 17% (Home) janky frames; NBA 23% of only 26 frames |
-| For scale, same TV | one moving box on a black page about 18%, Android Settings 18-19%, Google TV home 45-50% |
+| For scale, same TV | one moving box on a black page about 20%, Android Settings 18-19%, Google TV home 45-50% |
 | TV browser | 2.7% janky frames after the pointer rewrite in 0.6 (89% before); 15-19% while a long Wikipedia page glides, so quick presses jump instead |
 | Cold start | about 1.1 s |
 | Ranker tests | 22 passing |
@@ -75,7 +75,7 @@ The app can open any web directory you configure yourself, and it ships none. `f
 
 ## Disclaimer
 
-This is a personal project and is not affiliated with or endorsed by Sony, Google, Netflix, Spotify, Apple, ESPN, Formula 1, the NBA or any other company named here. All trademarks belong to their owners. All artwork in this repository (posters, covers, photos, logos) is a generated placeholder; the original images are not included. Fonts are Anton, Barlow and Barlow Condensed (SIL OFL 1.1) and Yellowtail (Apache 2.0), with licences in `edition/assets/`. The ad-block lists keep their own licences (`bravia/blocklist/README.md`).
+This is a personal project and is not affiliated with or endorsed by Sony, Google, Netflix, Spotify, Apple, ESPN, Formula 1, the NBA or any other company named here. All trademarks belong to their owners. All artwork in this repository (posters, covers, photos, logos) is a generated placeholder; the original images are not included. On first start the app fetches real pictures to your own TV from Wikipedia and Wikimedia Commons, Cover Art Archive, Open Library and TVmaze (`bravia/art-online.txt`), one at a time, and keeps them there. They belong to their owners. Delete that file before building to keep the app offline for pictures. Fonts are Anton, Barlow and Barlow Condensed (SIL OFL 1.1) and Yellowtail (Apache 2.0), with licences in `edition/assets/`. The ad-block lists keep their own licences (`bravia/blocklist/README.md`).
 
 ## Licence
 

@@ -116,6 +116,8 @@ public final class Hub extends Activity {
                     if(result!=null)return result;
                 }
                 if(isLocal(u)){
+                    WebResourceResponse real=Art.saved(Hub.this,u.getPath());
+                    if(real!=null)return real;
                     String p=u.getPath().substring(1);
                     String ext=p.substring(p.lastIndexOf('.')+1);
                     String type=android.webkit.MimeTypeMap.getSingleton().getMimeTypeFromExtension(ext);
@@ -153,6 +155,9 @@ public final class Hub extends Activity {
                 v.evaluateJavascript("window.tvInitFocus && window.tvInitFocus()",null);
                 syncAudio();
                 if(url.contains("/fusion/"))flushSearch();
+                if(!artAsked){artAsked=true;Art.fetchMissing(Hub.this,name->runOnUiThread(()->{
+                    if(w!=null)w.evaluateJavascript("window.artReady && window.artReady("+JSONObject.quote(name)+")",null);
+                }));}
             }
             @Override public boolean onRenderProcessGone(WebView v, RenderProcessGoneDetail detail){
                 ((ViewGroup)v.getParent()).removeView(v);
@@ -365,7 +370,7 @@ public final class Hub extends Activity {
             new AlertDialog.Builder(this).setTitle(u.getHost()).setMessage("External page · Scan on your phone to review the link. Ads and spoilers may appear.").setView(image).setNegativeButton("Back",null).show();
         }catch(Exception ex){Toast.makeText(this,"Open "+u.getHost()+" on your phone.",Toast.LENGTH_SHORT).show();}
     }
-    private boolean moving;
+    private boolean moving,artAsked;
     private long lastMove;
     @Override public boolean dispatchKeyEvent(KeyEvent e){
         int k=e.getKeyCode();
@@ -430,7 +435,7 @@ public final class Hub extends Activity {
     @Override public void onDestroy(){
         if(w!=null){((ViewGroup)w.getParent()).removeView(w);w.destroy();w=null;}
         if(sound!=null){sound.release();sound=null;}
-        worker.shutdownNow();
+        worker.shutdownNow();Art.quit();
         super.onDestroy();
     }
 }

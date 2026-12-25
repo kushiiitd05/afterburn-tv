@@ -35,6 +35,7 @@
       const q = enc(target.title)
       return [['PlayStation Store', 'https://store.playstation.com/en-in/search/' + q, '#1a4fa0', 'Price and editions'], ['YouTube', yt(target.title + ' trailer'), '#b3201c', 'Trailers']]
     }
+    if (type === 'Found') return [...pick(['justwatch', 'netflix', 'prime', 'hotstar', 'sony', 'apple'], target.title), ['YouTube', yt(target.query + ' trailer'), '#b3201c', 'Trailer']]
     const q = enc(target.query.replace(/ (live|replay)$/, ' highlights'))
     const video = ['YouTube', PLACE.youtube(q)[1], '#b3201c', 'Highlights, may show scores']
     if (type === 'NBA') return [['NBA League Pass', 'https://www.nba.com/watch/league-pass-stream', NAVY, 'Games and replays'], video, ['NBA schedule', 'https://www.nba.com/schedule', '#8f2230', 'May show scores']]
@@ -44,7 +45,7 @@
 
   const oldWhere = where
   where = function () {
-    if (!['Movies', 'Anime', 'Manga', 'Read', 'NBA', 'F1', 'Music', 'Play'].includes(state.type)) return oldWhere()
+    if (!['Movies', 'Anime', 'Manga', 'Read', 'NBA', 'F1', 'Music', 'Play', 'Found'].includes(state.type)) return oldWhere()
     const cards = places().map(([name, url, color, note]) => {
       const mine = items.has(name) // "items" holds the services ticked in My services
       return link(url, name, '', 'place').replace('class="place"', 'class="place" style="background:' + color + '"').replace('</a>', '<span>' + (note || 'Search') + (mine ? ', you have it' : '') + '</span></a>')
@@ -52,7 +53,7 @@
     const verb = {Manga: 'Read ', Read: 'Read ', Music: 'Play ', Play: 'Get '}[state.type] || 'Watch ', watch = verb === 'Watch '
     sheet(verb + (target.title || '').split(' · ')[0], '<div class="places"><div class="slide">' + cards.join('') +
       (!watch ? '' : '<button class="place" data-do="findapps"><b>TV apps</b><span>Pick an installed app</span></button>') +
-      (['Music', 'Play'].includes(state.type) ? '' : '<button class="place" data-do="moresources"><b>My sources</b><span>Your own list</span></button>') + '</div></div>')
+      (['Music', 'Play', 'Found'].includes(state.type) ? '' : '<button class="place" data-do="moresources"><b>My sources</b><span>Your own list</span></button>') + '</div></div>')
     modal.classList.add('strip')
     layer = 'places'
     modal.querySelector('.place').focus({preventScroll: true})

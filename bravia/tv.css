@@ -146,3 +146,4 @@ dialog.strip .dismiss{display:none}
 .place{flex:none;width:18.5cqw;height:11cqw;border-radius:.6cqw;background:#3a3547;color:#fff8e9;padding:1.4cqw;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;text-align:left}
 .place b{font:400 2.1cqw/1.1 Lead}
 .place span{font:500 1.35cqw/1.25 Body;margin-top:.4cqw}
+.wall .txt .where{display:block;margin-bottom:.5cqw;font-weight:600}

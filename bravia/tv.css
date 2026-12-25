@@ -138,3 +138,11 @@ dialog .label{display:none}
 #ui .matches{padding:4cqw 3.4cqw}
 #ui .matchrail{gap:1.5cqw}#ui .matchrail button{width:17.4cqw}
 #count{position:sticky;top:-2cqw;float:right;margin-top:-3.6cqw;font:600 1.7cqw Body;color:#ffdd3a;font-variant-numeric:tabular-nums}
+/* Services row */
+dialog.strip{position:fixed;inset:auto 0 0 0;width:100%;max-width:none;margin:0;border-radius:0;padding:2.4cqw 3.4cqw 3cqw;overflow:hidden}
+dialog.strip .dismiss{display:none}
+.places{overflow:hidden;padding:.8cqw;margin:0 -.8cqw}
+.slide{display:flex;gap:1.1cqw;width:max-content;position:relative}
+.place{flex:none;width:18.5cqw;height:11cqw;border-radius:.6cqw;background:#3a3547;color:#fff8e9;padding:1.4cqw;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;text-align:left}
+.place b{font:400 2.1cqw/1.1 Lead}
+.place span{font:500 1.35cqw/1.25 Body;margin-top:.4cqw}

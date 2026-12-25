@@ -57,6 +57,21 @@ for line in info.splitlines():
  elif 'pixel' in line:sizes[now]=sizes.get(now,())+(int(line.split()[-1]),)
 with concurrent.futures.ThreadPoolExecutor(3) as pool:list(pool.map(prepare,images))
 
+# Spines show a narrow strip of each picture: ship a small copy so opening a section decodes one big image, not eight.
+def thumb(pair):
+ src,path=pair
+ if src.suffix not in ('.jpg','.png'):return
+ out=dest/'fusion'/'thumb'/path.name
+ out.parent.mkdir(parents=True,exist_ok=True)
+ w,h=sizes[str(src)]
+ side=round(max(w,h)*max(170/w,240/h)) # covers a 7.8 x 11.2 cqw tile at 1080p
+ subprocess.run(['sips','-Z',str(min(side,max(w,h))),str(path),'--out',str(out)],stdout=subprocess.DEVNULL,check=True)
+with concurrent.futures.ThreadPoolExecutor(3) as pool:list(pool.map(thumb,images))
+
+# Present only in builds that ship placeholder pictures; see Art.java.
+if (root/'art-online.txt').exists():shutil.copyfile(root/'art-online.txt',dest/'art-online.txt')
+else:(dest/'art-online.txt').unlink(missing_ok=True)
+
 hosts=set()
 for f in (root/'blocklist').glob('*.txt'):
  for line in f.read_text().splitlines():

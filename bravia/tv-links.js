@@ -3,20 +3,20 @@
 ;(() => {
   const NAVY = '#1b2a5c', RED = '#a3121b'
   const PLACE = {
-    netflix: q => ['Netflix', 'https://www.netflix.com/search?q=' + q, RED],
-    prime: q => ['Prime Video', 'https://www.primevideo.com/search/ref=atv_nb_sr?phrase=' + q, '#1a5f8f'],
-    hotstar: () => ['Hotstar', 'https://www.hotstar.com/in/explore', '#3a2a8c', 'Opens the app'],
-    sony: q => ['SonyLIV', 'https://www.sonyliv.com/search/' + q, '#2d2f73'],
-    apple: q => ['Apple TV', 'https://tv.apple.com/search?term=' + q, '#3b3b42'],
+    netflix: q => ['Netflix', 'https://www.netflix.com/search?q=' + q, RED, 'Opens the app'],
+    prime: q => ['Prime Video', 'https://www.primevideo.com/search/ref=atv_nb_sr?phrase=' + q, '#1a5f8f', 'Opens the app'],
+    hotstar: () => ['Hotstar', 'https://www.hotstar.com/in/explore', '#3a2a8c', 'Opens its search page'],
+    sony: q => ['SonyLIV', 'https://www.sonyliv.com/search/' + q, '#2d2f73', 'Opens the app'],
+    apple: q => ['Apple TV', 'https://tv.apple.com/search?term=' + q, '#3b3b42', 'Opens its search page'],
     youtube: q => ['YouTube', 'https://www.youtube.com/results?search_query=' + q, '#b3201c'],
-    justwatch: q => ['JustWatch', 'https://www.justwatch.com/in/search?q=' + q, '#8a6a00', 'Shows who has it in India']
+    justwatch: q => ['JustWatch', 'https://www.justwatch.com/in/search?q=' + q, '#8a6a00', 'See which apps have it']
   }
   const pick = (names, q) => names.map(n => PLACE[n](enc(q)))
   function places() {
     const {type, i, mode} = state
     if (type === 'Movies') {
-      const list = pick(['netflix', 'prime', 'hotstar', 'sony', 'apple', 'justwatch', 'youtube'], films[i].title)
-      if (i === 0) list[4] = ['Apple TV', 'https://tv.apple.com/movie/f1-the-movie/umc.cmc.3t6dvnnr87zwd4wmvpdx5came', '#3b3b42', 'Film page']
+      const list = pick(['justwatch', 'netflix', 'prime', 'hotstar', 'sony', 'apple', 'youtube'], films[i].title)
+      if (i === 0) list[5] = ['Apple TV', 'https://tv.apple.com/movie/f1-the-movie/umc.cmc.3t6dvnnr87zwd4wmvpdx5came', '#3b3b42', 'Film page']
       return list
     }
     if (type === 'Anime') {
@@ -38,7 +38,7 @@
     const video = ['YouTube', PLACE.youtube(q)[1], '#b3201c', 'Highlights, may show scores']
     if (type === 'NBA') return [['NBA League Pass', 'https://www.nba.com/watch/league-pass-stream', NAVY, 'Games and replays'], video, ['NBA schedule', 'https://www.nba.com/schedule', '#8f2230', 'May show scores']]
     const now = new Date(), season = now.getFullYear() + (now.getMonth() === 11 ? 1 : 0)
-    return [['F1 TV', 'https://f1tv.formula1.com/', RED, 'Check it covers India'], ['FanCode', 'https://www.fancode.com/formula1', '#b04a12', 'Check race coverage'], video, ['F1 calendar', 'https://www.formula1.com/en/racing/' + season, NAVY, 'May show results']]
+    return [['F1 TV', 'https://f1tv.formula1.com/', RED, 'Check it covers India'], ['FanCode', 'https://www.fancode.com/formula1', '#b04a12', 'Sells F1 TV in India'], video, ['F1 calendar', 'https://www.formula1.com/en/racing/' + season, NAVY, 'May show results']]
   }
 
   const oldWhere = where
@@ -46,7 +46,7 @@
     if (!['Movies', 'Anime', 'Manga', 'Read', 'NBA', 'F1', 'Music', 'Play'].includes(state.type)) return oldWhere()
     const cards = places().map(([name, url, color, note]) => {
       const mine = items.has(name) // "items" holds the services ticked in My services
-      return link(url, name, '', 'place').replace('class="place"', 'class="place" style="background:' + color + '"').replace('</a>', '<span>' + (mine ? 'You have this' : note || 'Search') + '</span></a>')
+      return link(url, name, '', 'place').replace('class="place"', 'class="place" style="background:' + color + '"').replace('</a>', '<span>' + (note || 'Search') + (mine ? ', you have it' : '') + '</span></a>')
     })
     const verb = {Manga: 'Read ', Read: 'Read ', Music: 'Play ', Play: 'Get '}[state.type] || 'Watch ', watch = verb === 'Watch '
     sheet(verb + (target.title || '').split(' · ')[0], '<div class="places"><div class="slide">' + cards.join('') +

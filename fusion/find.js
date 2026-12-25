@@ -428,7 +428,7 @@ function mic(){
 function extra(op,n,val){
  const {i,type}=state
  switch(op){
- case 'credits':sheet('Credits',image('art/tmdb.svg','logoTM','TMDB')+'<p>This product uses the TMDB API but is not endorsed or certified by TMDB.</p><p>Regional watch listings by JustWatch via TMDB when enabled. Ratings from IMDb. Film connections via Cinetrii. Series artwork via TVmaze.</p>','Data sources');break
+ case 'credits':sheet('Credits',image('art/tmdb.svg','logoTM','TMDB')+'<p>This product uses the TMDB API but is not endorsed or certified by TMDB.</p><p>Regional watch listings by JustWatch via TMDB when enabled. Ratings from IMDb. Film connections via Cinetrii. Series artwork via TVmaze. Pictures fetched by the public build come from Wikipedia and Wikimedia Commons, Cover Art Archive, Open Library and TVmaze, and belong to their owners.</p>','Data sources');break
  case 'playlist':{const t=tracks[i];sheet(t.artist,link('https://open.spotify.com/playlist/'+t.playlist,'This Is '+t.artist,'Spotify playlist')+link(sp(t),t.name,t.id?'Track':'Search')+link(yt(t.artist+' '+t.name),'YouTube','Search'),'Music / Open externally');break}
  case 'trailer':clip(target.query+' official trailer');break
  case 'read':go('Read',n);break

@@ -350,12 +350,16 @@ public final class Web extends Activity {
     }
 
     /** Scrolls the nearest scrollable element under the pointer, else the page. Fractions of the viewport. */
+    private long lastScroll;
     void scroll(float fx,float fy){
+        // One press glides. Quick or held presses jump: restarting a glide each time only drops frames.
+        long now=SystemClock.uptimeMillis();
+        String how=now-lastScroll<350?"auto":"smooth";lastScroll=now;
         float d=getResources().getDisplayMetrics().density;
         String js="(function(x,y,fx,fy){var e=document.elementFromPoint(x,y),dx=fx*innerWidth,dy=fy*innerHeight;"+
             "while(e&&e!==document.body&&e!==document.documentElement){var s=getComputedStyle(e);"+
-            "if((dy&&/(auto|scroll)/.test(s.overflowY)&&e.scrollHeight>e.clientHeight)||(dx&&/(auto|scroll)/.test(s.overflowX)&&e.scrollWidth>e.clientWidth)){e.scrollBy({left:dx,top:dy,behavior:'smooth'});return 1}e=e.parentElement}"+
-            "window.scrollBy({left:dx,top:dy,behavior:'smooth'});return 0})("+
+            "if((dy&&/(auto|scroll)/.test(s.overflowY)&&e.scrollHeight>e.clientHeight)||(dx&&/(auto|scroll)/.test(s.overflowX)&&e.scrollWidth>e.clientWidth)){e.scrollBy({left:dx,top:dy,behavior:'"+how+"'});return 1}e=e.parentElement}"+
+            "window.scrollBy({left:dx,top:dy,behavior:'"+how+"'});return 0})("+
             (cursor.x/d)+","+(cursor.y/d)+","+fx+","+fy+")";
         w.evaluateJavascript(js,null);
     }

@@ -35,3 +35,106 @@ dialog h2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* long wipes/streaks: single small layers, shorter on TV; no backdrop fade */
 dialog[open]::backdrop{animation:none}
 @media (prefers-reduced-motion:reduce){#ui *,#ui *::before,#ui *::after,dialog,dialog *{animation:none!important;transition:none!important}}
+/* ---- 0.7 speed: measured on the VU3. No masks, filters, wipes or endless loops on the Mali-G31 ---- */
+#ui .racePhoto,#ui .sportsart{mask-image:none}
+#ui .film:has(.racePhoto){background:#121216}
+#ui .film:has(.racePhoto)::after,#ui .nba::after,#ui .f1::after{content:"";position:absolute;z-index:-1;pointer-events:none;top:0;bottom:0;right:0;width:64.2%;background:linear-gradient(to right,#121216,#12121600 80%)}
+#ui .nba::after{width:58.2%}
+#ui .f1::after{width:74.2%}
+#ui .printscreen{display:none}
+#ui .keyart img,#ui .library img{filter:none}
+#ui .words::before,#ui .fixture::before{content:none!important;animation:none!important}
+#ui .music .sleeve .label::before{animation:none}
+/* ---- 0.7 focus: one gliding ring (tv-ring.js); the item itself only changes colour, so one repaint per step ---- */
+#ring{position:fixed;inset:0 auto auto 0;margin:0;padding:0;border:0;background:none;overflow:visible;pointer-events:none;transform-origin:0 0;will-change:transform;border-radius:.5vw;box-shadow:0 0 0 .2vw #121216,0 0 0 .45vw #ffdd3a}
+#ui :is(button,a),#ui :is(button,a)::after,#ui .pick img,dialog :is(button,a),dialog .allrow{transition:none}
+#tv :is(button,a):focus,#ui :is(button,a):focus,dialog :is(button,a):focus,#ui form button:focus{outline:none;scale:none;translate:none}
+#ui .track:focus,#ui .games button:focus,dialog .option:focus,dialog .allrow:focus-within{translate:none}
+#ui :is(.pick,button)::after,dialog button::after{content:none}
+#ui .pick:focus img{transform:none}
+#ui .library button:focus{outline:.35cqw solid #ffdd3a;outline-offset:.35cqw}
+/* Rule: solid gold = where you are. Chosen tabs and rows are tinted, never filled. */
+#ui :is(.buttons,.formats) .active,dialog .buttons .active{background:#ffdd3a26;color:#ffdd3a}
+#ui .buttons .cta,#ui .cta,dialog .cta{background:#ffffff33;color:#fff8e9}
+#ui .current{background:#ffffff1f;color:#fff8e9;box-shadow:inset .35cqw 0 #ffdd3a}
+#ui :is(.buttons,.formats,.shelfTitle) :is(button,a):focus,#ui :is(.cta,.outbtn):focus,#ui :is(.track,.games button):focus,#ui .external a:focus,
+dialog :is(.option,.dismiss,.cta,.checkoption):focus,dialog .buttons button:focus,dialog .allrow :is(button,a):focus{background:#ffdd3a;color:#131116}
+#ui .games button:focus *,#ui .track:focus *,#ui .external a:focus *,dialog .option:focus span,dialog .allrow :is(button,a):focus :is(b,small,em,span){color:#131116}
+/* Sheet rows: room around the text, and the highlight stays inside the row */
+dialog .option{padding-inline:1.1cqw}
+dialog .allrow button:first-child{padding:.3cqw 1.1cqw}
+dialog .allrow .credit{padding:.5cqw 1cqw;margin:0}
+dialog>.credit{padding:.5cqw 1cqw;margin:0 .8cqw}
+/* Home */
+#screen .scene button.current,#screen .scene button:focus{outline:none}
+#screen .scene .btn.primary:not(.current){background:#ffffff15;color:#fff8e9}
+/* ---- 0.7 top bar: the same on every page ---- */
+#ui header{height:5.85cqw;padding:0 3.4cqw;gap:1.6cqw;border:0;background:#17151c}
+#ui .brand{width:5cqw;fill:#fff8e9;order:0}
+#ui nav{order:1;gap:1.75cqw;font-size:1.5cqw;margin-right:auto}
+#ui nav button{color:#fff8e9b3;padding:.45cqw .5cqw;border-radius:.4cqw}
+#ui nav .active{color:#fff8e9;box-shadow:inset 0 -.22cqw #fff8e9}
+#ui nav button:focus,#ui #appTray:focus,#ui #soundSwitch:focus{background:#ffdd3a;color:#17151c;box-shadow:none}
+#ui form{order:2;flex:none;background:none;padding:0;gap:.9cqw}
+#ui form>svg{display:none}
+#ui #q{width:auto;font:600 1.5cqw Body;color:#fff8e9;padding:.45cqw .5cqw;border-radius:.4cqw}
+#ui #q:focus,#ui #mic:focus{background:#ffdd3a;color:#17151c}
+#ui #mic{padding:.45cqw .5cqw;border-radius:.4cqw}
+#ui #mic:focus svg{stroke:#17151c}
+#ui #catalog{display:none}
+#ui #appTray{order:3;color:#fff8e9;font:600 1.5cqw Body;padding:.45cqw .5cqw;border-radius:.4cqw}
+#ui #soundSwitch{order:4;color:#fff8e9b3!important;font:600 1.5cqw Body;min-width:0;padding:.45cqw .5cqw;border-radius:.4cqw}
+#ui #soundSwitch:focus{color:#17151c!important}
+#ui .page:not(.wallpage){height:47.4cqw}
+#ui:has(.wallpage) footer{display:none}
+/* ---- 0.7 Spines ---- */
+#ui .wallpage{height:50.4cqw;background:#17151c;font-size:1.77cqw}
+.wall{display:flex;height:100%}
+.wall .sp{position:relative;flex:0 0 calc(var(--spine) - .31cqw);margin-right:.31cqw;overflow:hidden}
+.wall .sp[hidden]{display:none}
+.wall .sp img{display:block;width:100%;height:11.2cqw;object-fit:cover;object-position:50% 25%}
+.wall .sp img.fit{object-fit:contain;padding:.8cqw}
+.wall .sp b{position:absolute;left:50%;bottom:2cqw;max-height:35cqw;overflow:hidden;writing-mode:vertical-rl;transform:translateX(-50%) rotate(180deg);font:400 3.5cqw/1.1 Lead;text-transform:uppercase;white-space:nowrap}
+.wall .sp em{font-style:normal;opacity:.7}
+.wall .open{position:relative;flex:1;min-width:0;margin-right:.31cqw;overflow:hidden}
+.wall .pic{position:absolute;object-fit:cover}
+.wall .show-photo .pic{right:0;top:0;width:66%;height:100%}
+.wall .show-photo .cut{position:absolute;left:0;top:0;width:62%;height:100%;clip-path:polygon(0 0,100% 0,78% 100%,0 100%)}
+.wall .show-poster .pic{right:2.8cqw;top:50%;height:38cqw;width:25.4cqw;transform:translateY(-50%)}
+.wall .show-square .pic{right:2.8cqw;top:50%;height:25.4cqw;width:25.4cqw;transform:translateY(-50%)}
+.wall .show-bare .pic{right:4cqw;top:4cqw;height:42cqw;width:22cqw;object-fit:contain}
+.wall .txt{position:absolute;left:2.8cqw;bottom:2.8cqw;width:18.6cqw}
+.wall .txt h1{transform:skewX(-6deg);transform-origin:0 100%;line-height:1.02;font-size:6cqw;overflow-wrap:break-word}
+.wall .txt h1.m{font-size:4.1cqw}.wall .txt h1.s{font-size:3cqw}
+.wall .txt p{margin:1.1cqw 0 1.7cqw;color:#fff8e9;line-height:1.3}
+.wall .acts{display:flex;flex-direction:column;align-items:flex-start;gap:.75cqw}
+.wall .acts>*{display:block;padding:.85cqw 1.6cqw;border-radius:.5cqw;background:#0000004d;color:#fff8e9;font:600 1.67cqw Body;white-space:nowrap}
+#ui .wall .acts>:focus{background:#ffdd3a;color:#17151c}
+#ring{border-radius:.55vw}
+.wall .show-photo .txt{width:25cqw}
+.wall .show-photo .txt p{max-width:21cqw}
+.wall .sp b.long{font-size:2.35cqw}
+.wall .sp>i{display:grid;place-content:center;height:11.2cqw;background:#0003;font:600 1.6cqw/1.25 Body;text-align:center;font-style:normal}
+.wall .show-photo .txt h1.m{font-size:4.6cqw;width:21cqw}
+.wall .show-box .pic{right:2.2cqw;top:50%;width:26cqw;height:36cqw;object-fit:contain;transform:translateY(-50%)}
+/* ---- 0.7 lists ---- */
+dialog[open],dialog .allrow,dialog .option{animation:none!important}
+dialog{background:#23202a;border:0;box-shadow:none;border-radius:.6cqw}
+dialog::backdrop{background:#0f0d13d9}
+dialog h2{font:400 3cqw/1.1 Lead;text-transform:uppercase;transform:skewX(-6deg);transform-origin:0 100%}
+dialog .label{display:none}
+#chip{position:fixed;inset:auto auto 4.4vw 50%;transform:translateX(-50%);margin:0;border:0;border-radius:.5vw;padding:1vw 1.8vw;background:#fff8e9;color:#17151c;font:600 1.7vw Body}
+#chip:popover-open{display:flex;align-items:center;gap:.9vw}
+#chip svg{width:1.8vw;fill:none;stroke:#17151c;stroke-width:3.4}
+/* Search results */
+#ui .page.empty{background:#2b2540}
+#ui .matches .label{display:none}
+#ui .matches h1{transform:skewX(-6deg);transform-origin:0 100%}
+#ui .matchrail img{height:19cqw;background:none;object-fit:cover}
+#ui .matchrail button{border-radius:.4cqw;padding:0 0 .6cqw}
+#ui .empty h1,#ui .matches *{animation:none!important}
+#ui footer{display:none}
+#ui .page:not(.wallpage){height:50.4cqw}
+#ui .matches{padding:4cqw 3.4cqw}
+#ui .matchrail{gap:1.5cqw}#ui .matchrail button{width:17.4cqw}
+#count{position:sticky;top:-2cqw;float:right;margin-top:-3.6cqw;font:600 1.7cqw Body;color:#ffdd3a;font-variant-numeric:tabular-nums}

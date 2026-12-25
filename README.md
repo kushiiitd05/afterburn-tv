@@ -8,7 +8,7 @@ Afterburn replaces the "scroll through six apps to find one film" routine with o
 |---|---|
 | ![Movies](docs/img/movies.png) | ![Where to watch](docs/img/where-to-watch.png) |
 
-*These screenshots show the placeholder artwork that ships in this repository. On the TV, the app replaces it with real pictures within a minute or two of the first start.*
+*These screenshots show the placeholder artwork that ships in this repository. On the TV, 0.7.1 and later replace it with real pictures within a minute or two of the first start.*
 
 ## Install on your TV
 
@@ -23,6 +23,7 @@ With a computer: `adb install -r Afterburn-preview.apk`. Made on a Sony BRAVIA (
 ## Features
 
 - **Spines layout**: every section, film, record, volume and game stands side by side; Left/Right opens the next one, Up/Down walks its buttons.
+- **Search any film or series**: poster, IMDb rating, cast and story from the open Cinemeta catalogue. The words you type are sent there, and nowhere else unless you pick a service.
 - **Where to watch row**: the services that fit the page in one sliding row.
 - **Unified search across installed apps** with deep links (Netflix, Prime Video, Hotstar, Crunchyroll, Apple TV, YouTube, Spotify and others), plus online catalogs (Wikipedia, TVmaze, iTunes Search).
 - **Pooled recommendation engine** (`fusion/rank.js`): de-duplication across sources, diversity via MMR, a boost for the services you have, and buy/rent offers are never shown. Covered by 22 unit tests (`fusion/test_rank.mjs`).
@@ -75,7 +76,7 @@ The app can open any web directory you configure yourself, and it ships none. `f
 
 ## Disclaimer
 
-This is a personal project and is not affiliated with or endorsed by Sony, Google, Netflix, Spotify, Apple, ESPN, Formula 1, the NBA or any other company named here. All trademarks belong to their owners. All artwork in this repository (posters, covers, photos, logos) is a generated placeholder; the original images are not included. On first start the app fetches real pictures to your own TV from Wikipedia and Wikimedia Commons, Cover Art Archive, Open Library and TVmaze (`bravia/art-online.txt`), one at a time, and keeps them there. They belong to their owners. Delete that file before building to keep the app offline for pictures. Fonts are Anton, Barlow and Barlow Condensed (SIL OFL 1.1) and Yellowtail (Apache 2.0), with licences in `edition/assets/`. The ad-block lists keep their own licences (`bravia/blocklist/README.md`).
+This is a personal project and is not affiliated with or endorsed by Sony, Google, Netflix, Spotify, Apple, ESPN, Formula 1, the NBA or any other company named here. All trademarks belong to their owners. All artwork in this repository (posters, covers, photos, logos) is a generated placeholder; the original images are not included. On first start the app fetches real pictures to your own TV from Cinemeta (Metahub), Wikipedia and Wikimedia Commons, Cover Art Archive, Open Library and TVmaze (`bravia/art-online.txt`), one at a time, and keeps them there. They belong to their owners. Delete that file before building to keep the app offline for pictures. Fonts are Anton, Barlow and Barlow Condensed (SIL OFL 1.1) and Yellowtail (Apache 2.0), with licences in `edition/assets/`. The ad-block lists keep their own licences (`bravia/blocklist/README.md`).
 
 ## Licence
 

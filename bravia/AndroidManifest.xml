@@ -10,7 +10,7 @@
     <intent><action android:name="android.intent.action.VIEW"/><data android:scheme="https"/></intent>
   </queries>
   <application android:label="Afterburn" android:allowBackup="false" android:usesCleartextTraffic="false"
-    android:icon="@drawable/icon" android:banner="@drawable/banner" android:theme="@android:style/Theme.Material.NoActionBar.Fullscreen">
+    android:icon="@drawable/icon" android:banner="@drawable/banner" android:theme="@style/App">
     <activity android:name=".Hub" android:exported="true" android:screenOrientation="landscape" android:launchMode="singleTop" android:windowSoftInputMode="adjustPan">
       <intent-filter>
         <action android:name="android.intent.action.MAIN"/>

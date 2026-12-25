@@ -5,8 +5,9 @@ dest=Path(os.environ['OUT'])/'assets'
 def prepare(pair):
  src,path=pair
  path.parent.mkdir(parents=True,exist_ok=True)
- if src.suffix in ['.jpg','.png'] and src.stat().st_size>300000:
-  bound=1600 if src.stem in ('rb19','max','mp4-4','curry-action','lebron-2024') else 900
+ # Decoded size is what costs memory on the TV, so bound pixels, not bytes. Only the two wide photos need more.
+ bound=1600 if src.stem in ('rb19','curry-action') else 1200 if src.stem=='curry-shot' else 860
+ if src.suffix in ['.jpg','.png'] and max(sizes.get(str(src),(0,0)))>bound:
   subprocess.run(['sips','-s','format','jpeg' if src.suffix=='.jpg' else 'png','-Z',str(bound),str(src),'--out',str(path)],stdout=subprocess.DEVNULL,check=True)
  else: shutil.copyfile(src,path)
 images=[]
@@ -21,7 +22,7 @@ for part,area in [('edition','assets'),('fusion','art')]:
   s=f.read_text()
   if f.name=='index.html':
    tv='tv-home.js' if part=='edition' else 'tv-find.js'
-   scripts=[tv,'tv-ring.js'] if part=='edition' else ['app-command.js',tv,'tv-focus.js','tv-search.js','tv-wall.js','tv-motion.js','tv-ring.js']
+   scripts=[tv,'tv-ring.js'] if part=='edition' else ['app-command.js',tv,'tv-focus.js','tv-search.js','tv-wall.js','tv-motion.js','tv-links.js','tv-ring.js']
    s=s.replace('</body>',''.join(f'<script src="{x}"></script>' for x in scripts)+'</body>')
    for x in scripts:shutil.copyfile(root/x,block/x)
    s=s.replace("Voice search demo","Google voice search")
@@ -48,6 +49,12 @@ for part,area in [('edition','assets'),('fusion','art')]:
    s=s.replace("||'Browser'","||'Check apps'")
    s=s.replace("sessionStorage.","(key==='hdmi'||key==='services'?localStorage:sessionStorage).")
   (block/f.name).write_text(s)
+sizes={}
+photos=[str(a) for a,_ in images if a.suffix in ('.jpg','.png')]
+info=subprocess.run(['sips','-g','pixelWidth','-g','pixelHeight',*photos],capture_output=True,text=True,check=True).stdout
+for line in info.splitlines():
+ if line.startswith('/'):now=line.strip()
+ elif 'pixel' in line:sizes[now]=sizes.get(now,())+(int(line.split()[-1]),)
 with concurrent.futures.ThreadPoolExecutor(3) as pool:list(pool.map(prepare,images))
 
 hosts=set()

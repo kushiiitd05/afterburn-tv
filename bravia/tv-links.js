@@ -17,15 +17,16 @@
     if (type === 'Movies') {
       const list = pick(['justwatch', 'netflix', 'prime', 'hotstar', 'sony', 'apple', 'youtube'], films[i].title)
       if (i === 0) list[5] = ['Apple TV', 'https://tv.apple.com/movie/f1-the-movie/umc.cmc.3t6dvnnr87zwd4wmvpdx5came', '#3b3b42', 'Film page']
+      list[6] = ['YouTube', yt(films[i].title + ' ' + films[i].year + ' trailer'), '#b3201c', 'Trailer']
       return list
     }
     if (type === 'Anime') {
-      const rest = pick(['prime', 'hotstar', 'justwatch', 'youtube'], books[i].title)
-      return mode ? [['Netflix', 'https://www.netflix.com/title/80217863', RED, 'Series page'], ...rest.slice(2)]
+      const rest = [...pick(['justwatch', 'prime', 'hotstar'], books[i].title), ['YouTube', yt(books[i].title + (mode ? ' live action' : ' anime') + ' trailer'), '#b3201c', 'Trailer']]
+      return mode ? [['Netflix', 'https://www.netflix.com/title/80217863', RED, 'Series page'], rest[0], rest[3]]
         : [['Crunchyroll', 'https://www.crunchyroll.com/series/' + (i ? 'G63K98PZ6/one-punch-man' : 'GRMG8ZQZR/one-piece'), '#c05a12', 'Series page'], ...pick(['netflix'], books[i].title), ...rest]
     }
     if (type === 'Manga') return [['VIZ', 'https://www.viz.com/search?search=' + enc(books[i].title), RED, 'Official volumes'], ['MANGA Plus', 'https://mangaplus.shueisha.co.jp/', '#b3401e', 'Newest chapters']]
-    if (type === 'Read') return [...(i === 0 ? [['Yen Press', 'https://yenpress.com/series/solo-leveling-comic', '#3a3f8f', 'Official volumes'], ['Tapas', 'https://tapas.io/series/solo-leveling-comic/info', '#8a5a00', 'Official chapters']] : []), ...(i === 1 ? [['Marvel Unlimited', 'https://www.marvel.com/unlimited', RED, 'Comics library']] : []), ...(i === 2 ? [['WEBTOON', 'https://www.webtoons.com/en/fantasy/tower-of-god/list?title_no=95', '#0f7a45', 'Series page']] : [])]
+    if (type === 'Read') return [...(i === 0 ? [['Yen Press', 'https://yenpress.com/series/solo-leveling-comic', '#3a3f8f', 'Official volumes'], ['Tapas', 'https://tapas.io/series/solo-leveling-comic/info', '#8a5a00', 'Official chapters']] : []), ...(i === 1 ? [['Marvel', 'https://www.marvel.com/search?query=' + enc('ultimate fallout') + '&content_type=comics', RED, 'Issue details']] : []), ...(i === 2 ? [['WEBTOON', 'https://www.webtoons.com/en/fantasy/tower-of-god/list?title_no=95', '#0f7a45', 'Series page']] : [])]
     if (type === 'Music') {
       const q = enc(target.query), t = tracks[i]
       return [['Spotify', sp(t), '#157a3c', t.id ? 'Opens this song' : 'Search'], ['YouTube Music', 'https://music.youtube.com/search?q=' + q, '#a3121b'], ['Apple Music', 'https://music.apple.com/in/search?term=' + q, '#a02a4a'], ['YouTube', yt(target.query), '#b3201c', 'Videos']]

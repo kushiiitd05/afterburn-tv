@@ -9,7 +9,7 @@ m(){ local n=$1; shift; front; a "dumpsys gfxinfo $P reset >/dev/null; for x in 
 go(){ front; a "input keyevent 84; sleep 1; input text $1; sleep .3; input keyevent 66; sleep 2"; }
 a input keyevent 224; sleep 1  # wake, or leave the screensaver
 a am force-stop $P; a monkey -p $P -c android.intent.category.LEANBACK_LAUNCHER 1 >/dev/null 2>&1; sleep 4
-for s in Movies Anime Manga NBA F1 Music; do go $s
- case $s in Movies) K="20 22 22 22 21 21 21 19";; Anime|Manga) K="22 22 21 21 22 22 21 21";; *) K="20 20 19 19 20 20 19 19";; esac
- for r in $(seq "$N"); do m $s $K; done; done
+W="22 22 22 21 21 21 20 19" # along the spines and back, then down and up the buttons
+for r in $(seq "$N"); do m Home $W; done
+for s in ${PAGES:-Movies Anime Manga NBA F1 Music PS5}; do go $s; for r in $(seq "$N"); do m $s $W; done; done
 a input keyevent 3

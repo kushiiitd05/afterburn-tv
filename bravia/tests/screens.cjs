@@ -101,9 +101,18 @@ await p.evaluate(()=>{modal.close();window.localVoice('One Punch Man');document.
 await verify("document.activeElement.dataset.do==='lookup:shows'")
 assert.deepEqual(err,[])
 await p.evaluate(()=>modal.close())
-await p.evaluate(()=>{modal.close();go('Movies',0);action('where');const all=modal.querySelector('[data-do^="allsrc"]');if(all){all.focus();pressSelect()}})
+await p.evaluate(()=>{modal.close();go('Movies',0);action('where');action('moresources');const all=modal.querySelector('[data-do^="allsrc"]');if(all){all.focus();pressSelect()}})
 await verify("!modal.querySelector('.srclist')||(tvMove(20),/^\\d+ \\/ \\d+$/.test(modal.querySelector('#count')?.textContent||''))")
 await p.evaluate(()=>modal.close())
+// The services row slides, stops at both ends and leaves by Back.
+for(const [type,n] of [['Movies',5],['Anime',3],['Manga',2],['Read',1],['NBA',3],['F1',4],['Music',4],['Play',2]]){
+ await p.evaluate(type=>{modal.close();go(type,type==='Play'?3:0);main.querySelector('[data-do="where"]').focus();action('where')},type)
+ await verify("modal.open&&modal.querySelectorAll('.place').length>="+n)
+ await p.evaluate(()=>{for(let i=0;i<12;i++)tvMove(22)})
+ await verify("(()=>{const e=document.activeElement,r=e.getBoundingClientRect(),b=modal.querySelector('.places').getBoundingClientRect();return !e.nextElementSibling&&r.left>=b.left-1&&r.right<=b.right+1&&tvMove(22)===false})()")
+ await p.evaluate(()=>tvBack())
+ await verify("!modal.open&&document.activeElement.dataset.do==='where'")
+}
 // Every Home world opens its section, and Back returns to Home before leaving the app.
 for(let i=0;i<7;i++){
  await p.evaluate(i=>{historyStack.length=0;go('Home',i,'',0,false);document.querySelector('.open .first').click()},i)

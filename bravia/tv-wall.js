@@ -122,11 +122,41 @@
     ...GAMES.map(([name, file, ps, color], n) => ({name, color, art: base + file, box: true, bare: true, state: ['Play', n + 2, 0], target: {title: name, query: name},
       text: () => ps < 0 ? 'Original PlayStation' : 'On your PS' + (ps + 4), acts: [...(ps < 0 ? [] : [['go:Play-' + ps, 'Go to PS' + (ps + 4)]]), ['where', 'Store and trailers']]}))]
 
+  // Films and series found by name (Films.java). The search page stays behind them in the Back history.
+  let found = [], asked = ''
+  const HUE = ['#27394a', '#5b2a86', '#7d1f1f', '#1d4e6b', '#8a5a00', '#1f5f4a', '#8a2348', '#34406e']
+  walls.Found = () => found.map((f, i) => ({
+    name: f.title, note: f.kind === 'series' ? 'Series' : '', color: HUE[i % HUE.length], art: '/covers/film/' + f.id + '.jpg', state: ['Found', i, 0], film: true,
+    target: {title: f.title, query: f.title + (f.kind === 'series' ? '' : ' (' + f.year + ')'), group: f.kind === 'series' ? 'TV series' : 'Movies'},
+    text: () => [[f.year, f.kind === 'series' ? 'series' : f.time, f.rating && 'IMDb ' + f.rating].filter(Boolean).join(', '), f.genre].filter(Boolean).map(safe).join('. ') +
+      (f.cast ? '<span class="cast">' + (f.by ? 'By ' + safe(f.by) + '. ' : '') + safe(f.cast) + '</span>' : '') + (f.story ? '<span class="story">' + safe(f.story) + '</span>' : ''),
+    acts: [['where', 'Where to watch'], ['trailer', 'Trailer'], ['findapps', 'Find in TV apps']]}))
+  function findTitles(term) {
+    asked = term
+    const p = main.querySelector('.matches > p')
+    if (p) p.textContent = 'Searching films and series…'
+    location.href = 'https://controls.invalid/lookup?' + new URLSearchParams({q: term, cat: 'titles', id: 9000011})
+  }
+  // Some entries have no poster: leave the flat colour instead of a broken picture.
+  document.addEventListener('error', e => { if (e.target.matches?.('.wall img')) e.target.style.visibility = 'hidden' }, true)
+  const oldResult = window.catalogResult
+  window.catalogResult = function (id, data) {
+    if (id !== 9000011) return oldResult?.apply(this, arguments)
+    if (state.type !== 'Empty' || state.term !== asked || modal.open) return
+    if (!data.results.length) {
+      const p = main.querySelector('.matches > p')
+      if (p) p.textContent = data.error || 'No film or series with that name. Try YouTube, Spotify or a TV app.'
+      return
+    }
+    found = data.results
+    go('Found', 0, asked)
+  }
+
   let items = [], at = 0, panel = null, warm = []
   // Placeholder builds swap in real pictures as they arrive (Art.java).
   const real = new Set(), file = src => src.split('?')[0].split('/').pop()
   const pic = src => real.has(file(src)) ? src + '?real' : src
-  const thumb = src => pic('thumb/' + file(src))
+  const thumb = src => src.startsWith('/covers/') ? src.replace('/film/', '/strip/') : pic('thumb/' + file(src))
   window.artReady = name => {
     real.add(name)
     for (const im of document.images) if (file(im.src) === name) im.src = im.src.split('?')[0] + '?real'
@@ -144,6 +174,7 @@
   }
   const size = name => {
     const word = Math.max(...name.split(/[ -]/).map(w => w.length))
+    if (name.length > 44 || word > 13) return 's xs'
     return name.length > 26 || word > 11 ? 's' : name.length > 14 || word > 6 ? 'm' : 'l'
   }
   function fill() {
@@ -151,7 +182,7 @@
     state = {...state, type: x.state[0], i: x.state[1], mode: x.state[2]}
     target = {...x.target}
     panel.style.background = x.color
-    panel.className = 'open show-' + (x.photo ? 'photo' : x.square ? 'square' : x.box ? 'box' : x.bare ? 'bare' : 'poster')
+    panel.className = 'open ' + (x.film ? 'title ' : '') + 'show-' + (x.photo ? 'photo' : x.square ? 'square' : x.box ? 'box' : x.bare ? 'bare' : 'poster')
     panel.innerHTML = (x.photo ? '<img class="pic" src="' + pic(x.photo) + '" alt="" style="object-position:' + x.at + '"><i class="cut" style="background:' + x.color + '"></i>' : '<img class="pic" src="' + pic(x.art) + '" alt="">') +
       '<div class="txt"><h1 class="' + (x.photo ? (x.name.length > 10 ? 'm' : 'l') : size(x.name)) + '">' + safe(x.name) + '</h1><p' + (x.status ? ' class="status"' : '') + '>' + x.text() + '</p><div class="acts">' +
       (x.first || '') + x.acts.map(([key, text], n) => btn(key, text, n || x.first ? '' : 'first')).join('') + '</div></div>'
@@ -193,7 +224,15 @@
     if (!nav.querySelector('[data-do="tab:home"]')) nav.insertAdjacentHTML('afterbegin', btn('tab:home', 'Home', active(state.type === 'Home')))
   }
   render = function (focus) {
-    if (!walls[state.type]) { oldRender(focus); homeTab(); shown = ''; return }
+    if (!walls[state.type]) {
+      oldRender(focus); homeTab(); shown = ''
+      // Nothing on your own shelf: look the name up at once. Coming back from the results, leave the page as it is.
+      if (state.type === 'Empty' && state.term) {
+        if (!main.querySelector('.matchrail button')) { if (focus === undefined) findTitles(state.term) }
+        else main.querySelector('.buttons').insertAdjacentHTML('beforeend', btn('titles', 'More films and series'))
+      }
+      return
+    }
     const from = shown && shown !== state.type && panel?.isConnected && !panel.classList.contains('show-photo') ? panel.querySelector('.pic').getBoundingClientRect() : null
     const tab = state.type === 'Read' ? 'Manga' : state.type
     $('nav').innerHTML = nav.map((t, n) => btn('tab:' + n, t, active(tab === t))).join('')
@@ -224,6 +263,7 @@
       render('recent')
       return true
     }
+    if (op === 'titles') { findTitles(state.term); return true }
     if (op === 'similar') { filmSet = []; render(); return true }
     if (op === 'games') { go('Play', 2); return true }
     if (op === 'port' && state.i > 1) return true

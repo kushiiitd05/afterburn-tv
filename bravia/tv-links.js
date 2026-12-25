@@ -55,6 +55,7 @@
     modal.classList.add('strip')
     layer = 'places'
     modal.querySelector('.place').focus({preventScroll: true})
+    if (window.motion?.level !== 'full') window.ringHold?.(false) // no opening move to wait for: place the ring on the final layout
   }
   modal.addEventListener('close', () => { if (!modal.open) modal.classList.remove('strip') }) // may already be open again
   const strip = sheet

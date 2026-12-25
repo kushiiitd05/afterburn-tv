@@ -104,6 +104,14 @@ await p.evaluate(()=>modal.close())
 await p.evaluate(()=>{modal.close();go('Movies',0);action('where');action('moresources');const all=modal.querySelector('[data-do^="allsrc"]');if(all){all.focus();pressSelect()}})
 await verify("!modal.querySelector('.srclist')||(tvMove(20),/^\\d+ \\/ \\d+$/.test(modal.querySelector('#count')?.textContent||''))")
 await p.evaluate(()=>modal.close())
+// Recent songs: explains itself when empty, says where you are when not, returns to the song you left, survives a restart.
+await p.evaluate(()=>{modal.close();recent.length=0;recentsMode=false;go('Music',2);action('recent')})
+await verify("modal.open&&/No recent songs/i.test(modal.innerText)&&!recentsMode")
+await p.evaluate(()=>{modal.close();remember(4);remember(1);action('recent')})
+await verify("recentsMode&&state.i===1&&document.querySelectorAll('.wall .sp').length===2&&main.innerText.includes('Your recent songs, 1 of 2')&&document.activeElement.textContent==='Back to all songs'")
+await p.evaluate(()=>action('recent'))
+await verify("!recentsMode&&state.i===2&&document.querySelectorAll('.wall .sp').length===8&&document.activeElement.textContent==='Recent songs'")
+await verify("JSON.parse(localStorage.getItem('afterburn.recent')).join()==='1,4'")
 // The services row slides, stops at both ends and leaves by Back.
 for(const [type,n] of [['Movies',5],['Anime',3],['Manga',2],['Read',1],['NBA',3],['F1',4],['Music',4],['Play',2]]){
  await p.evaluate(type=>{modal.close();go(type,type==='Play'?3:0);main.querySelector('[data-do="where"]').focus();action('where')},type)

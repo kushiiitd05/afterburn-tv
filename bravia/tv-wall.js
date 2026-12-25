@@ -67,7 +67,7 @@
         target: {title: t.name, query: t.artist + ' ' + t.name, service: 'Spotify'},
         text: () => t.artist + '. ' + t.album + ', ' + t.year,
         first: '<a class="spotify first" href="' + sp(t) + '" target="_blank" rel="noopener noreferrer" data-track="' + i + '">' + (t.id ? 'Play on Spotify' : 'Find on Spotify') + '</a>',
-        acts: [['clip', 'YouTube'], ['playlist', 'Playlist'], ['recent', recentsMode ? 'Similar songs' : 'Recent songs']]}
+        acts: [['where', 'All links'], ['playlist', 'Playlist'], ['recent', recentsMode ? 'Similar songs' : 'Recent songs']]}
     }),
     Anime: () => [[0, 0], [1, 0], [0, 1]].map(([i, m]) => {
       const b = books[i], year = m ? 2023 : b.year
@@ -83,8 +83,7 @@
       acts: [['where', 'Find volume'], ['go:Anime-' + i, 'Watch the anime']]}))),
     ...READ.map(([name, art, text, group, color], i) => ({name, color, art: 'art/' + art + '.jpg', state: ['Read', i, 0],
       target: {title: name, query: name, group}, text: () => text,
-      acts: [['sportweb', 'Reading sites']],
-      after: i === 2 ? link('https://www.webtoons.com/en/fantasy/tower-of-god/list?title_no=95', 'WEBTOON', '', 'outbtn') : ''}))]
+      acts: [['where', 'Where to read']]}))]
   }
   walls.Read = walls.Manga
 
@@ -121,7 +120,7 @@
   walls.Play = () => [...[0, 1].map(i => ({name: 'PS' + (i + 4), color: i ? '#2457c5' : '#1d2f6f', art: 'art/ps' + (i + 4) + '.png', bare: true, state: ['Play', i, 0], target: {title: 'PS' + (i + 4)}, status: true,
     text: () => statusText(i), acts: [['port', hdmi[i] ? 'Change HDMI port' : 'Set HDMI port'], ['guide', 'How to switch'], ['ports', 'Input status']]})),
     ...GAMES.map(([name, file, ps, color], n) => ({name, color, art: base + file, box: true, bare: true, state: ['Play', n + 2, 0], target: {title: name, query: name},
-      text: () => ps < 0 ? 'Original PlayStation' : 'On your PS' + (ps + 4), acts: [...(ps < 0 ? [] : [['go:Play-' + ps, 'Go to PS' + (ps + 4)]]), ['trailer', 'Trailer']]}))]
+      text: () => ps < 0 ? 'Original PlayStation' : 'On your PS' + (ps + 4), acts: [...(ps < 0 ? [] : [['go:Play-' + ps, 'Go to PS' + (ps + 4)]]), ['where', 'Store and trailers']]}))]
 
   let items = [], at = 0, panel = null
   const size = name => {
@@ -136,7 +135,7 @@
     panel.className = 'open show-' + (x.photo ? 'photo' : x.square ? 'square' : x.box ? 'box' : x.bare ? 'bare' : 'poster')
     panel.innerHTML = (x.photo ? '<img class="pic" src="' + x.photo + '" alt="" style="object-position:' + x.at + '"><i class="cut" style="background:' + x.color + '"></i>' : '<img class="pic" src="' + x.art + '" alt="">') +
       '<div class="txt"><h1 class="' + (x.photo ? (x.name.length > 10 ? 'm' : 'l') : size(x.name)) + '">' + safe(x.name) + '</h1><p' + (x.status ? ' class="status"' : '') + '>' + x.text() + '</p><div class="acts">' +
-      (x.first || '') + x.acts.map(([key, text], n) => btn(key, text, n || x.first ? '' : 'first')).join('') + (x.after || '') + '</div></div>'
+      (x.first || '') + x.acts.map(([key, text], n) => btn(key, text, n || x.first ? '' : 'first')).join('') + '</div></div>'
     if (x.sport) spFetch(x.sport)
   }
   function build() {

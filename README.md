@@ -49,7 +49,7 @@ One WebView renders local pages; `bravia/prepare.py` patches them for TV and `bu
 |---|---|
 | Moving through a section (0.7, 8 presses, median of 3 runs) | 7% (F1) to 17% (Home) janky frames; NBA 23% of only 26 frames |
 | For scale, same TV | one moving box on a black page about 18%, Android Settings 18-19%, Google TV home 45-50% |
-| TV browser | 2.7% janky frames after the pointer rewrite in 0.6 (89% before); 19% while scrolling a long Wikipedia page |
+| TV browser | 2.7% janky frames after the pointer rewrite in 0.6 (89% before); 15-19% while a long Wikipedia page glides, so quick presses jump instead |
 | Cold start | about 1.1 s |
 | Ranker tests | 22 passing |
 | UI harness | 53 layouts, 0 console errors in the headless audit |

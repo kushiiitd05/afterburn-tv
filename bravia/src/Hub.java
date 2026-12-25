@@ -326,6 +326,9 @@ public final class Hub extends Activity {
             case "www.crunchyroll.com":n=7;break;
             case "tv.apple.com":n=8;break;
         }
+        // These two TV apps refuse the website's search address (checked on the VU3, Dec 2026).
+        if(n==0&&!u.getPath().matches("/(title|watch|browse).*"))u=Uri.parse("https://www.netflix.com/browse");
+        if(n==1){String q=u.getQueryParameter("phrase");u=Uri.parse("https://app.primevideo.com/search?phrase="+Uri.encode(q==null?"":q));}
         if(n>=0){
             Intent intent=new Intent(Intent.ACTION_VIEW,u).setPackage(PACKAGES[n]).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             try{startActivity(intent);return;}

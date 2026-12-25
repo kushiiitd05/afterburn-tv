@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <style name="App" parent="@android:style/Theme.Material.NoActionBar.Fullscreen">
+    <item name="android:windowBackground">@drawable/window</item>
+    <item name="android:colorAccent">#ffdd3a</item>
+    <item name="android:alertDialogTheme">@style/Box</item>
+  </style>
+  <style name="Box" parent="@android:style/Theme.Material.Dialog.Alert">
+    <item name="android:windowBackground">@drawable/box</item>
+    <item name="android:colorAccent">#ffdd3a</item>
+    <item name="android:textColorPrimary">#fff8e9</item>
+    <item name="android:windowTitleStyle">@style/BoxTitle</item>
+    <item name="android:buttonBarButtonStyle">@style/BoxButton</item>
+    <item name="android:backgroundDimAmount">0.8</item>
+    <item name="android:windowAnimationStyle">@null</item>
+  </style>
+  <style name="BoxTitle" parent="@android:style/TextAppearance.Material.Title">
+    <item name="android:fontFamily">@font/anton</item>
+    <item name="android:textAllCaps">true</item>
+    <item name="android:textSize">24sp</item>
+    <item name="android:textColor">#fff8e9</item>
+    <item name="android:maxLines">1</item>
+    <item name="android:ellipsize">end</item>
+  </style>
+  <style name="BoxButton" parent="@android:style/Widget.Material.Button.Borderless">
+    <item name="android:background">@drawable/box_button</item>
+    <item name="android:textColor">@color/box_button_text</item>
+    <item name="android:fontFamily">@font/barlow</item>
+    <item name="android:textStyle">bold</item>
+    <item name="android:textAllCaps">false</item>
+    <item name="android:textSize">16sp</item>
+    <item name="android:minWidth">88dp</item>
+    <item name="android:stateListAnimator">@null</item>
+  </style>
+</resources>

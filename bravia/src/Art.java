@@ -57,6 +57,7 @@ final class Art {
             for(Map.Entry<String,String[]> e:todo.entrySet()){
                 String name=e.getKey(),kind=e.getValue()[0],value=e.getValue()[1],url=null;
                 if(kind.equals("wiki"))url=wiki.get(value);
+                if(kind.equals("film"))url="https://images.metahub.space/poster/medium/"+value+"/img";
                 if(kind.equals("isbn"))url="https://covers.openlibrary.org/b/isbn/"+value+"-L.jpg?default=false";
                 if(kind.equals("caa"))url="https://coverartarchive.org/release-group/"+value+"/front-500";
                 if(kind.equals("tvmaze"))url="https://static.tvmaze.com/uploads/images/original_untouched/"+value;
@@ -103,7 +104,7 @@ final class Art {
     }
     private static final class Busy extends IOException{}
     private static boolean allowed(String h){
-        return h!=null&&(h.equals("en.wikipedia.org")||h.equals("upload.wikimedia.org")||h.equals("thumb.wikimedia.org")||h.equals("coverartarchive.org")||
+        return h!=null&&(h.equals("en.wikipedia.org")||h.equals("upload.wikimedia.org")||h.equals("thumb.wikimedia.org")||h.equals("coverartarchive.org")||h.equals("images.metahub.space")||
             h.equals("covers.openlibrary.org")||h.equals("static.tvmaze.com")||h.equals("archive.org")||h.endsWith(".archive.org"));
     }
     private static byte[] download(String url,int hops)throws IOException{

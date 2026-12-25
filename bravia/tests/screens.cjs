@@ -18,20 +18,29 @@ await p.route("**/*",r=>{
  if(!fs.existsSync(f)){err.push(f);return r.abort()}
  return r.fulfill({path:f})
 })
-await p.goto(origin+"edition/index.html")
+await p.goto(origin+"fusion/index.html?home#Home")
 const verify=async expr=>assert(await p.evaluate(expr),expr)
-await verify("typeof tvMove==='function'&&page==='home'")
+await verify("typeof tvMove==='function'&&state.type==='Home'&&document.querySelectorAll('.wall .sp:not([hidden])').length===6")
 await p.evaluate(async()=>{await document.fonts.ready;await Promise.all([...document.images].map(x=>x.decode()))})
 
 await p.evaluate(()=>pressSelect())
-await p.waitForURL('**/fusion/index.html?home#F1',{timeout:3000})
 await verify("state.type==='F1'")
 await p.evaluate(()=>{window.localVoice("PS4");setInputs(["HDMI 1 · Standby","HDMI 2 · Connected"])})
 await verify("state.type==='Play' && main.innerText.includes('Input status')")
 await p.evaluate(()=>{action("port");action("assign:2")})
 await verify("main.innerText.includes('Connected')")
 await p.evaluate(()=>window.localVoice("F1 The Movie"))
-await verify("document.querySelectorAll('.pick').length===5")
+await verify("document.querySelectorAll('.wall .sp').length===8&&document.activeElement.dataset.do==='where'")
+// Spines: Right opens the next film without adding history, Down/Up walk its buttons, Left returns.
+await p.evaluate(()=>{window.__h=historyStack.length;tvMove(22)})
+await verify("state.type==='Movies'&&state.i!==0&&historyStack.length===__h&&target.title===films[state.i].title&&document.activeElement.dataset.do==='where'")
+await p.evaluate(()=>tvMove(20))
+await verify("document.activeElement.dataset.do==='like'")
+await p.evaluate(()=>{tvMove(19);tvMove(21)})
+await verify("state.i===0&&document.activeElement.dataset.do==='where'")
+await p.evaluate(()=>tvMove(19))
+await verify("document.activeElement.dataset.do==='tab:0'")
+await p.evaluate(()=>tvMove(20))
 await p.evaluate(()=>pressSelect())
 await verify("modal.open&&modal.querySelectorAll('a').length>=3")
 await p.evaluate(()=>{window.tvBack();window.localVoice('BAILE INOLVIDABLE')})
@@ -90,6 +99,28 @@ await p.evaluate(()=>{modal.close();window.localVoice('LALA');document.querySele
 await verify("document.activeElement.dataset.do==='lookup:music'")
 await p.evaluate(()=>{modal.close();window.localVoice('One Punch Man');document.querySelector('#catalog').click()})
 await verify("document.activeElement.dataset.do==='lookup:shows'")
+assert.deepEqual(err,[])
+await p.evaluate(()=>modal.close())
+await p.evaluate(()=>{modal.close();go('Movies',0);action('where');const all=modal.querySelector('[data-do^="allsrc"]');if(all){all.focus();pressSelect()}})
+await verify("!modal.querySelector('.srclist')||(tvMove(20),/^\\d+ \\/ \\d+$/.test(modal.querySelector('#count')?.textContent||''))")
+await p.evaluate(()=>modal.close())
+// Every Home world opens its section, and Back returns to Home before leaving the app.
+for(let i=0;i<7;i++){
+ await p.evaluate(i=>{historyStack.length=0;go('Home',i,'',0,false);document.querySelector('.open .first').click()},i)
+ await verify("state.type!=='Home'&&historyStack.length===1")
+ await p.evaluate(()=>tvBack())
+ await verify("state.type==='Home'&&state.i==="+i)
+}
+await p.evaluate(()=>{historyStack.length=0;go('Home',0,'',0,false)})
+await verify("tvBack()===false")
+// Nothing in an open panel may overflow it.
+for(const type of ['Home','Movies','Music','Anime','Manga','Read']){
+ const bad=await p.evaluate(async type=>{const bad=[];const n={Home:7,Movies:18,Music:tracks.length,Anime:2,Manga:2,Read:3}[type]
+  await document.fonts.ready
+  for(let i=0;i<n;i++)for(let m=0;m<(type==='Manga'?3:1);m++){go(type,i,'',m);const o=document.querySelector('.open').getBoundingClientRect(),t=document.querySelector('.txt').getBoundingClientRect(),pic=document.querySelector('.pic').getBoundingClientRect(),h=document.querySelector('.txt h1')
+   if(t.top<o.top||h.scrollWidth>h.clientWidth+1||!document.querySelector('.show-photo')&&t.right>pic.left+1)bad.push(type+i+'/'+m+' '+h.textContent)}return bad},type)
+ assert.deepEqual(bad,[])
+}
 assert.deepEqual(err,[])
 console.log("Local HTTPS shell rendered 53 layouts, Home, search, HDMI state, link and key tests passed.")
 await b.close()

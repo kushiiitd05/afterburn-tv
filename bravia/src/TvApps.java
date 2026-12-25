@@ -121,15 +121,15 @@ final class TvApps {
                 String pkg=keys.get(pos);
                 ResolveInfo row=entries.get(pkg);
                 FrameLayout edge=new FrameLayout(host);
-                edge.setPadding(dp(2),dp(2),dp(2),dp(2));
-                edge.setLayoutParams(new AbsListView.LayoutParams(-1,dp(82)));
+                edge.setPadding(dp(3),dp(3),dp(3),dp(3));
+                edge.setLayoutParams(new AbsListView.LayoutParams(-1,dp(92)));
                 LinearLayout tile=new LinearLayout(host);
                 tile.setOrientation(LinearLayout.VERTICAL);tile.setGravity(Gravity.CENTER);
-                tile.setBackgroundColor(Color.rgb(29,30,36));
+                tile.setBackgroundColor(Color.rgb(52,47,63));
                 ImageView icon=new ImageView(host);icon.setImageDrawable(icon(pkg,row));
-                tile.addView(icon,dp(34),dp(34));
+                tile.addView(icon,dp(40),dp(40));
                 TextView name=new TextView(host);name.setText(label(pkg,row));
-                name.setTextColor(Color.WHITE);name.setTextSize(12);name.setGravity(Gravity.CENTER);
+                name.setTextColor(Color.rgb(255,248,233));name.setTextSize(14);name.setTypeface(host.getResources().getFont(R.font.barlow),android.graphics.Typeface.BOLD);name.setGravity(Gravity.CENTER);
                 name.setSingleLine();name.setEllipsize(android.text.TextUtils.TruncateAt.END);
                 tile.addView(name,-1,-2);
                 if(!query.isEmpty()){
@@ -143,7 +143,7 @@ final class TvApps {
             }
         });
         AlertDialog dialog=new AlertDialog.Builder(host)
-          .setTitle(query.isEmpty()?"TV apps  /  "+keys.size():"Find in apps  /  "+query)
+          .setTitle(query.isEmpty()?"TV apps":"Find “"+query+"”")
           .setView(grid).setNegativeButton("Back",null).create();
         grid.setOnItemClickListener((a,v,i,id)->{
             dialog.dismiss();

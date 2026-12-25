@@ -122,7 +122,26 @@
     ...GAMES.map(([name, file, ps, color], n) => ({name, color, art: base + file, box: true, bare: true, state: ['Play', n + 2, 0], target: {title: name, query: name},
       text: () => ps < 0 ? 'Original PlayStation' : 'On your PS' + (ps + 4), acts: [...(ps < 0 ? [] : [['go:Play-' + ps, 'Go to PS' + (ps + 4)]]), ['where', 'Store and trailers']]}))]
 
-  let items = [], at = 0, panel = null
+  let items = [], at = 0, panel = null, warm = []
+  // Placeholder builds swap in real pictures as they arrive (Art.java).
+  const real = new Set(), file = src => src.split('?')[0].split('/').pop()
+  const pic = src => real.has(file(src)) ? src + '?real' : src
+  const thumb = src => pic('thumb/' + file(src))
+  window.artReady = name => {
+    real.add(name)
+    for (const im of document.images) if (file(im.src) === name) im.src = im.src.split('?')[0] + '?real'
+  }
+  // The next pictures you can reach are fetched and decoded while nothing is moving.
+  let warming = 0
+  function warmUp(list) {
+    clearTimeout(warming)
+    warming = setTimeout(async () => {
+      const next = [...new Set(list.filter(Boolean).map(pic))]
+      warm = next.map(src => warm.find(x => x.dataset.src === src) || Object.assign(new Image(), {src}))
+      warm.forEach((x, i) => { x.dataset.src = next[i] })
+      for (const x of warm) await x.decode().catch(() => {})
+    }, 260)
+  }
   const size = name => {
     const word = Math.max(...name.split(/[ -]/).map(w => w.length))
     return name.length > 26 || word > 11 ? 's' : name.length > 14 || word > 6 ? 'm' : 'l'
@@ -133,17 +152,21 @@
     target = {...x.target}
     panel.style.background = x.color
     panel.className = 'open show-' + (x.photo ? 'photo' : x.square ? 'square' : x.box ? 'box' : x.bare ? 'bare' : 'poster')
-    panel.innerHTML = (x.photo ? '<img class="pic" src="' + x.photo + '" alt="" style="object-position:' + x.at + '"><i class="cut" style="background:' + x.color + '"></i>' : '<img class="pic" src="' + x.art + '" alt="">') +
+    panel.innerHTML = (x.photo ? '<img class="pic" src="' + pic(x.photo) + '" alt="" style="object-position:' + x.at + '"><i class="cut" style="background:' + x.color + '"></i>' : '<img class="pic" src="' + pic(x.art) + '" alt="">') +
       '<div class="txt"><h1 class="' + (x.photo ? (x.name.length > 10 ? 'm' : 'l') : size(x.name)) + '">' + safe(x.name) + '</h1><p' + (x.status ? ' class="status"' : '') + '>' + x.text() + '</p><div class="acts">' +
       (x.first || '') + x.acts.map(([key, text], n) => btn(key, text, n || x.first ? '' : 'first')).join('') + '</div></div>'
     if (x.sport) spFetch(x.sport)
+    const near = [items[at + 1], items[at - 1]].map(y => y && (y.photo || y.art))
+    // On Home, also the picture that opens first in the section under the highlight.
+    if (x.state[0] === 'Home') near.push({Movies: films[0].art, Music: tracks[lastTrack()].art, Manga: books[0].covers[0], NBA: base + 'curry-action.png', Play: 'art/ps5.png'}[x.name])
+    warmUp(near)
   }
   function build() {
     items = walls[state.type]()
     at = Math.max(0, items.findIndex(x => x.state[0] === state.type && x.state[1] === state.i && x.state[2] === (state.mode || 0)))
     main.className = 'page wallpage'
     main.style.setProperty('--spine', Math.min(items.length < 5 ? 11 : 7.8, 48 / Math.max(1, items.length - 1)) + 'cqw')
-    main.innerHTML = '<div class="wall">' + items.map(x => '<div class="sp" style="background:' + x.color + '">' + (x.tile ? '<i>' + safe(x.tile).replaceAll(' ', '<br>') + '</i>' : '<img src="' + (x.photo || x.art) + '" alt=""' + (x.bare ? ' class="fit"' : '') + '>') + '<b' + (x.name.length > 20 ? ' class="long"' : '') + '>' + safe(x.name) + (x.note ? ' <em>' + x.note + '</em>' : '') + '</b></div>').join('') + '<section class="open"></section></div>'
+    main.innerHTML = '<div class="wall">' + items.map(x => '<div class="sp" style="background:' + x.color + '">' + (x.tile ? '<i>' + safe(x.tile).replaceAll(' ', '<br>') + '</i>' : '<img src="' + thumb(x.photo || x.art) + '" alt=""' + (x.bare ? ' class="fit"' : '') + '>') + '<b' + (x.name.length > 20 ? ' class="long"' : '') + '>' + safe(x.name) + (x.note ? ' <em>' + x.note + '</em>' : '') + '</b></div>').join('') + '<section class="open"></section></div>'
     panel = main.querySelector('.open')
     show()
   }
@@ -246,6 +269,15 @@
     }
     wrapped.__sp = 1; wrapped.__home = 1; window.catalogResult = wrapped
   }
+
+  // Every spine strip is tiny; load them all once, quietly, so a section never opens with gaps.
+  let strips = []
+  setTimeout(async () => {
+    for (const type of ['Movies', 'Music', 'Anime', 'Manga', 'YouTube', 'Play']) {
+      const list = type === 'Movies' ? films.map(f => f.art) : type === 'Music' ? tracks.map(t => t.art) : walls[type]().map(x => x.art)
+      for (const src of new Set(list)) { const im = Object.assign(new Image(), {src: thumb(src)}); strips.push(im); await im.decode().catch(() => {}) }
+    }
+  }, 1800)
 
   if (/^#Home/.test(location.hash)) goHome()
   else window.tvStart()

@@ -122,6 +122,25 @@ for(const [type,n] of [['Movies',5],['Anime',3],['Manga',2],['Read',1],['NBA',3]
  await p.evaluate(()=>tvBack())
  await verify("!modal.open&&document.activeElement.dataset.do==='where'")
 }
+// Film search: results open as spines with details; Back shows the search page without searching again; no result says so.
+const film=(id,title,x={})=>({id,kind:'movie',title,year:'2010',rating:'8.8',time:'148 min',genre:'Adventure, Sci-Fi',cast:'Leonardo DiCaprio, Joseph Gordon-Levitt, Elliot Page',by:'Christopher Nolan',story:'A thief who steals corporate secrets through dream-sharing technology is given the inverse task of planting an idea. '.repeat(3),...x})
+const lookups=[];p.on('request',r=>{if(r.url().includes('cat=titles'))lookups.push(r.url())})
+await p.evaluate(()=>{modal.close();historyStack.length=0;go('Home',0,'',0,false);localVoice('Inception')})
+await p.waitForTimeout(100)
+assert.equal(lookups.length,1)
+await p.evaluate(r=>catalogResult(9000011,{results:r,error:''}),[film('tt1375666','Inception'),film('tt0000001','The Extraordinarily Long Transylvanian Title of a Film',{kind:'series'}),film('tt0000002','Bare',{rating:'',time:'',genre:'',cast:'',by:'',story:''})])
+await verify("state.type==='Found'&&main.innerText.includes('IMDb 8.8')&&main.innerText.includes('Leonardo')&&document.querySelector('.pic').getAttribute('src')==='/covers/film/tt1375666.jpg'&&document.activeElement.dataset.do==='where'")
+for(let i=0;i<3;i++){
+ await verify("(()=>{const o=document.querySelector('.open').getBoundingClientRect(),t=document.querySelector('.txt').getBoundingClientRect(),h=document.querySelector('.txt h1');return t.top>=o.top&&h.scrollWidth<=h.clientWidth+1})()")
+ await p.evaluate(()=>tvMove(22))
+}
+await p.evaluate(()=>action('where'))
+await verify("modal.querySelectorAll('.place').length>=7&&!modal.innerText.includes('My sources')")
+await p.evaluate(()=>{tvBack();tvBack()});await p.waitForTimeout(100)
+await verify("state.type==='Empty'&&state.term==='Inception'");assert.equal(lookups.length,1)
+await p.evaluate(()=>{localVoice('qqqq zzzz');catalogResult(9000011,{results:[],error:''})})
+await verify("state.type==='Empty'&&/No film or series/.test(main.innerText)")
+err=err.filter(e=>!/ERR_FAILED|covers/.test(e))
 // Every Home world opens its section, and Back returns to Home before leaving the app.
 for(let i=0;i<7;i++){
  await p.evaluate(i=>{historyStack.length=0;go('Home',i,'',0,false);document.querySelector('.open .first').click()},i)

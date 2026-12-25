@@ -28,7 +28,7 @@ final class Art {
         try{return new WebResourceResponse(path.endsWith("png")?"image/png":"image/jpeg",null,new FileInputStream(f));}catch(IOException e){return null;}
     }
     private static synchronized File folder(Activity host){
-        if(dir==null){dir=new File(host.getFilesDir(),"art");dir.mkdirs();}
+        if(dir==null){dir=new File(host.getFilesDir(),"pictures");dir.mkdirs();}
         return dir;
     }
     private static Boolean online;

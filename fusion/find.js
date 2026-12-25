@@ -99,6 +99,7 @@ function spHook(){ // tv-search.js defines catalogResult after this file; wrap i
   const k=id===SP_ID.NBA?'NBA':id===SP_ID.F1?'F1':''
   if(!k)return prev&&prev.apply(this,arguments)
   SP[k]=data&&!data.error?data:null
+  SP.answered=(SP.answered||new Set()).add(k)
   if(state.type===k&&!modal.open)render()
  }
  f.__sp=1;window.catalogResult=f
@@ -130,16 +131,18 @@ function spFirstReplay(kind){const r=spRows(kind);const n=r?r.findIndex(x=>x[3].
 function sport(kind,i){
  const nba=kind==='NBA'
  spFetch(kind)
- const live_=spRows(kind), rows=live_||events[kind], real=!!live_
+ const live_=spRows(kind), real=!!live_, failed=!real&&!!SP.answered?.has(kind)
+ // Never show made-up games: until the feed answers there is one honest row.
+ const rows=live_||[[failed?'Schedule unavailable':'Loading schedule…','','']], wantLive=i===0
  i=Math.min(i,rows.length-1)
- const selected=rows[i], meta=real?selected[3]:{}, live=real?!meta.replay:i===0
+ const selected=rows[i], meta=real?selected[3]:{}, live=real?!meta.replay:wantLive
  const shown=real&&meta.score&&SP.shown.has(meta.id)
- target={title:selected[0]+' · '+selected[1],query:[kind,selected[0],selected[1],selected[2],live?'live':'replay'].join(' '),service:nba?'NBA League Pass':'F1 TV',group:kind+(live?' live':' replays')}
+ target={title:real?selected[0]+' · '+selected[1]:nba?'NBA':'Formula 1',query:(real?[kind,selected[0],selected[1],selected[2],live?'live':'replay']:[kind,live?'live':'replay']).join(' '),service:nba?'NBA League Pass':'F1 TV',group:kind+(live?' live':' replays')}
  main.innerHTML=image(base+(nba?'curry-action.png':'rb19.jpg'),'sportsart')+
- '<section class="fixture">'+label((real?'Live schedule &nbsp; / &nbsp; Your local time &nbsp; / &nbsp; ':'Sample '+(nba?'game night':'race weekend')+' &nbsp; / &nbsp; ')+(shown?safe(meta.score.join(nba?'  –  ':'  ·  ')):'Spoilers hidden'))+'<h1>'+(nba?'NBA':'FORMULA 1')+'</h1><div class="buttons">'+btn('live','Live guide',active(live))+btn('replay','Replays',active(!live))+(real&&meta.score&&!shown?btn('score','Show '+(nba?'score':'podium')):'')+btn('sportyt','YouTube ↗')+(nba?'':btn('tofilm','F1 The Movie'))+'</div><div class="games">'+
- spWindow(rows,i,live,real).map(n=>{const [name,session,day,m]=rows[n];return btn('event:'+n,'<span>'+(real?(m.replay?'Replay':'Upcoming'):(n?'Replay':'Live demo'))+'</span><b>'+safe(name)+'</b><span>'+safe(session)+'</span><span>'+safe(day.split(' ·')[0])+'</span>',n===i?'current first':'')}).join('')+'</div>'+
+ '<section class="fixture">'+label((real?'Live schedule &nbsp; / &nbsp; Your local time &nbsp; / &nbsp; ':(live?'Schedule':'Replays')+' &nbsp; / &nbsp; ')+(shown?safe(meta.score.join(nba?'  –  ':'  ·  ')):'Spoilers hidden'))+'<h1>'+(nba?'NBA':'FORMULA 1')+'</h1><div class="buttons">'+btn('live','Live guide',active(live))+btn('replay','Replays',active(!live))+(real&&meta.score&&!shown?btn('score','Show '+(nba?'score':'podium')):'')+btn('sportyt','YouTube ↗')+(nba?'':btn('tofilm','F1 The Movie'))+'</div><div class="games">'+
+ spWindow(rows,i,live,real).map(n=>{const [name,session,day,m]=rows[n];return btn('event:'+n,'<span>'+(real?(m.replay?'Replay':session==='Live now'?'Live':'Upcoming'):'')+'</span><b>'+safe(name)+'</b><span>'+safe(session)+'</span><span>'+safe(day.split(' ·')[0])+'</span>',n===i?'current first':'')}).join('')+'</div>'+
  '<div class="buttons">'+btn('where',live?'Live options':'Replay options','cta')+btn('sportweb','Browser sources')+'</div></section>'
- $('#info').textContent=real?'Live data: '+(nba?'ESPN':'Jolpica-F1')+'  /  Scores hidden until you ask':'Sample schedule  /  Live feed unavailable'
+ $('#info').textContent=real?'Live data: '+(nba?'ESPN':'Jolpica-F1')+'  /  Scores hidden until you ask':failed?'Live feed did not answer  /  Browser sources still work':'Fetching the live schedule'
 }
 function youtube(i){
  target.title='YouTube · '+topics[i]
@@ -385,7 +388,7 @@ function allSources(k){
  layer='allsrc'
 }
 function sitesFor(group=target.group,current=true){
- sheet(current?target.query:group,'<p>External sites can show ads, redirects or spoilers. Playback and availability are unverified.</p>'+browserRows(group,current),group+' / Browser')
+ sheet(current?(target.title||target.query).split(' · ')[0]:group,'<p>External sites can show ads, redirects or spoilers. Playback and availability are unverified.</p>'+browserRows(group,current),group+' / Browser')
  layer='sites'
 }
 function where(){

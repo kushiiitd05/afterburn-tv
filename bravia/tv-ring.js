@@ -1,6 +1,6 @@
 // One focus ring for every page. It is a single permanent layer that only moves (transform), so a
 // D-pad step costs no layer set-up. Every moving frame redraws the whole screen on this TV (even a black
-// page drops ~18%), so the glide is short and nothing else moves with it.
+// page drops about 20%), so the glide is short and nothing else moves with it.
 ;(() => {
   const ring = document.createElement('div')
   ring.id = 'ring'

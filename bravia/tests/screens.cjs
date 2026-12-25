@@ -108,6 +108,7 @@ await p.evaluate(()=>modal.close())
 for(const [type,n] of [['Movies',5],['Anime',3],['Manga',2],['Read',1],['NBA',3],['F1',4],['Music',4],['Play',2]]){
  await p.evaluate(type=>{modal.close();go(type,type==='Play'?3:0);main.querySelector('[data-do="where"]').focus();action('where')},type)
  await verify("modal.open&&modal.querySelectorAll('.place').length>="+n)
+ await verify("(()=>{const a=document.activeElement.getBoundingClientRect(),b=document.querySelector('#ring').getBoundingClientRect();return Math.abs(a.left-b.left)<2&&Math.abs(a.top-b.top)<2})()")
  await p.evaluate(()=>{for(let i=0;i<12;i++)tvMove(22)})
  await verify("(()=>{const e=document.activeElement,r=e.getBoundingClientRect(),b=modal.querySelector('.places').getBoundingClientRect();return !e.nextElementSibling&&r.left>=b.left-1&&r.right<=b.right+1&&tvMove(22)===false})()")
  await p.evaluate(()=>tvBack())

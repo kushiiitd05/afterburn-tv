@@ -37,7 +37,7 @@
   ]
 
   // A set stays put while you walk along it; it is rebuilt when you land on something outside it.
-  let filmSet = [], trackSet = [], trackMode = false
+  let filmSet = [], trackSet = [], trackSet2 = [], trackMode = false, before = 0
   function filmsAround(i) {
     if (!filmSet.includes(i)) {
       const all = pool(films[i], 'all')
@@ -46,7 +46,7 @@
     return filmSet
   }
   function tracksAround(i) {
-    if (recentsMode && recent.length) { trackMode = true; return recent.includes(i) ? recent.slice(0, 8) : [i, ...recent].slice(0, 8) }
+    if (recentsMode && recent.length) { trackMode = true; return trackSet2 = recent.slice(0, 8) }
     if (trackMode || !trackSet.includes(i)) trackSet = [...new Set([i, ...fiveTracks(i), ...tracks.keys()])].slice(0, 8)
     trackMode = false
     return trackSet
@@ -65,9 +65,9 @@
       const t = tracks[i]
       return {name: t.name, color: t.color, art: t.art, square: true, state: ['Music', i, 0],
         target: {title: t.name, query: t.artist + ' ' + t.name, service: 'Spotify'},
-        text: () => t.artist + '. ' + t.album + ', ' + t.year,
+        text: () => (recentsMode ? '<b class="where">Your recent songs, ' + (trackSet2.indexOf(i) + 1) + ' of ' + trackSet2.length + '</b>' : '') + t.artist + '. ' + t.album + ', ' + t.year,
         first: '<a class="spotify first" href="' + sp(t) + '" target="_blank" rel="noopener noreferrer" data-track="' + i + '">' + (t.id ? 'Play on Spotify' : 'Find on Spotify') + '</a>',
-        acts: [['where', 'All links'], ['playlist', 'Playlist'], ['recent', recentsMode ? 'Similar songs' : 'Recent songs']]}
+        acts: [['where', 'All links'], ['playlist', 'Playlist'], ['recent', recentsMode ? 'Back to all songs' : 'Recent songs']]}
     }),
     Anime: () => [[0, 0], [1, 0], [0, 1]].map(([i, m]) => {
       const b = books[i], year = m ? 2023 : b.year
@@ -187,8 +187,20 @@
   const oldExtra = extra
   extra = function (op, n, val) {
     if (op === 'tab' && val === 'home') { goHome(); return true }
-    if (op === 'go') { const [type, i] = val.split('-'); go(type, i ? Number(i) : type === 'Music' ? lastTrack() : 0); return true }
+    if (op === 'go') { recentsMode = false; const [type, i] = val.split('-'); go(type, i ? Number(i) : type === 'Music' ? lastTrack() : 0); return true }
     if (op === 'replays') { go(val, spFirstReplay(val)); return true }
+    if (op === 'recent') {
+      if (!recentsMode && !recent.length) {
+        sheet('No recent songs yet', '<p>Songs you open from this page show up here, newest first.</p>')
+        return true
+      }
+      // Recent is its own short row: enter at the newest song, leave at the song you came from.
+      if (!recentsMode) { before = state.i; state = {...state, i: recent[0]} } else state = {...state, i: before}
+      recentsMode = !recentsMode
+      window.ringJump = true
+      render('recent')
+      return true
+    }
     if (op === 'similar') { filmSet = []; render(); return true }
     if (op === 'games') { go('Play', 2); return true }
     if (op === 'port' && state.i > 1) return true

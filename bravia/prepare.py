@@ -47,7 +47,7 @@ for part,area in [('edition','assets'),('fusion','art')]:
    s=s.replace("preview only","local").replace("Local picks  /  IMDb ratings  /  Web links","Ranked here  /  IMDb ratings  /  Check availability")
   elif f.name=='rank.js':
    s=s.replace("||'Browser'","||'Check apps'")
-   s=s.replace("sessionStorage.","(key==='hdmi'||key==='services'?localStorage:sessionStorage).")
+   s=s.replace("sessionStorage.","localStorage.")
   (block/f.name).write_text(s)
 sizes={}
 photos=[str(a) for a,_ in images if a.suffix in ('.jpg','.png')]

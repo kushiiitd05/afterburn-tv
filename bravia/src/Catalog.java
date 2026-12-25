@@ -134,7 +134,8 @@ public final class Catalog {
         }
     }
 
-    private static String request(String endpoint) throws IOException {
+    private static String request(String endpoint) throws IOException { return request(endpoint, MAX_BYTES); }
+    static String request(String endpoint, int most) throws IOException {
         HttpsURLConnection http = (HttpsURLConnection) new URL(endpoint).openConnection();
         long deadline = now() + 6000L;
         try {
@@ -146,7 +147,7 @@ public final class Catalog {
             http.setRequestProperty("User-Agent", "AfterburnTV/1.0");
             int status = http.getResponseCode();
             if (status == 429) return null;
-            if (status != 200 || http.getContentLengthLong() > MAX_BYTES) throw new IOException();
+            if (status != 200 || http.getContentLengthLong() > most) throw new IOException();
             try (InputStream in = http.getInputStream()) {
                 ByteArrayOutputStream bytes = new ByteArrayOutputStream();
                 byte[] buf = new byte[8192];
@@ -154,7 +155,7 @@ public final class Catalog {
                     if (now() >= deadline || Thread.currentThread().isInterrupted()) throw new SocketTimeoutException();
                     int n = in.read(buf);
                     if (n == -1) break;
-                    if (bytes.size() + n > MAX_BYTES) throw new IOException();
+                    if (bytes.size() + n > most) throw new IOException();
                     bytes.write(buf, 0, n);
                 }
                 return new String(bytes.toByteArray(), StandardCharsets.UTF_8);
@@ -164,11 +165,11 @@ public final class Catalog {
         }
     }
 
-    private static String text(JSONObject row, String key) {
+    static String text(JSONObject row, String key) {
         return row == null ? "" : clean(row.opt(key));
     }
 
-    private static String clean(Object value) {
+    static String clean(Object value) {
         if (!(value instanceof String)) return "";
         String s = ((String)value).replaceAll("[<>\\p{Cntrl}]", " ").trim();
         return s.substring(0, Math.min(s.length(), 180));

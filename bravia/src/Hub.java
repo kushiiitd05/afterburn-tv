@@ -202,11 +202,12 @@ public final class Hub extends Activity {
     }
     void lookup(String term,String category,String request){
         if(term.isEmpty()||!request.matches("[0-9]{1,9}")||
-           !Arrays.asList("movies","music","shows","nba","f1").contains(category))return;
+           !Arrays.asList("movies","music","shows","nba","f1","titles").contains(category))return;
         String country=Locale.getDefault().getCountry();
         worker.execute(()->{
             String json="nba".equals(category)?Sports.nba(term)
                 :"f1".equals(category)?Sports.f1()
+                :"titles".equals(category)?Films.search(term)
                 :Catalog.search(term,category,country);
             runOnUiThread(()->{
                 if(w!=null&&!isFinishing()&&!isDestroyed())

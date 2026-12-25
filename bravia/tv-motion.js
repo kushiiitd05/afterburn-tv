@@ -17,6 +17,7 @@
       return play(pic, [{translate: x + 'px ' + y + 'px', scale: from.height / to.height}, {translate: '0 0', scale: 1}], 200)
     },
     bump: by => play(document.getElementById('ring'), [{translate: '0 0'}, {translate: by * 9 + 'px 0'}, {translate: '0 0'}], 140),
+    slide: (row, from, to) => play(row, [{transform: 'translateX(' + -from + 'px)'}, {transform: 'translateX(' + -to + 'px)'}], 170),
     press: el => play(el, [{scale: 1}, {scale: .97}, {scale: 1}], 90),
     next() { level = LEVELS[(LEVELS.indexOf(level) + 1) % 3]; try { localStorage.setItem(KEY, level) } catch {} return level }
   }

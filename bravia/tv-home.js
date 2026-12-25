@@ -11,13 +11,15 @@ window.tvMove=k=>{
  return active()!==previous
 }
 window.tvBack=()=>{
- if(page==='home'&&!peek)return false
+ if(!peek&&(page==='home'||page==='play'&&!backStack.length))return false
  back()
  return true
 }
 const baseOpen=openTarget
 openTarget=function(el){
  const id=el.dataset.id
+ // Home now lives in the main document.
+ if(id==='home'&&!peek){silence();location.replace('../fusion/index.html?home#Home');return}
  if(id==='apps'){silence();location.href='https://controls.invalid/apps';return}
  if(id==='lock'){sheet('Google TV profile','Use the Google TV account menu to change profiles or set up a profile lock.');return}
  if(id==='space'){sheet('Personal space','Your Google TV profile stays in charge. Afterburn does not read account information. Use the heart in Movies to refine your list.');return}

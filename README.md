@@ -2,6 +2,14 @@
 
 Afterburn replaces the "scroll through six apps to find one film" routine with one screen: type or speak a title and it searches across the streaming apps installed on the TV, ranks the results with a pooled recommendation engine, and deep-links straight into the right app. It also carries live NBA and F1 pages, a sandboxed TV browser, a PS4/PS5 HDMI page and per-category motion and sound. It is a personal project built for a real 2 GB, 32-bit ARM BRAVIA, and it is written as pure Java plus local HTML/CSS/JS with no native code.
 
+![Home: every section is a spine, the one you are on opens up](docs/img/home.png)
+
+| Movies | Where to watch |
+|---|---|
+| ![Movies](docs/img/movies.png) | ![Where to watch](docs/img/where-to-watch.png) |
+
+*Screenshots use the placeholder artwork that ships in this repository.*
+
 ## Install on your TV
 
 Free, no account, remote only. Full guide for non-technical and technical setups: **[docs/INSTALL.md](docs/INSTALL.md)**.
@@ -14,11 +22,13 @@ With a computer: `adb install -r Afterburn-preview.apk`. Made on a Sony BRAVIA (
 
 ## Features
 
+- **Spines layout**: every section, film, record, volume and game stands side by side; Left/Right opens the next one, Up/Down walks its buttons.
+- **Where to watch row**: the services that fit the page in one sliding row.
 - **Unified search across installed apps** with deep links (Netflix, Prime Video, Hotstar, Crunchyroll, Apple TV, YouTube, Spotify and others), plus online catalogs (Wikipedia, TVmaze, iTunes Search).
 - **Pooled recommendation engine** (`fusion/rank.js`): de-duplication across sources, diversity via MMR, a boost for the services you have, and buy/rent offers are never shown. Covered by 22 unit tests (`fusion/test_rank.mjs`).
 - **Live sports**: NBA from ESPN's public scoreboard and F1 from Jolpica, with spoiler hiding (scores and podiums stay hidden until you reveal them).
 - **Sandboxed in-app TV browser** in a separate Android process: about 74k-host ad and pop-up blocking, an overlay sweeper that removes full-screen ads, blocked downloads and permission prompts, a D-pad pointer, and a QR code to send a page to your phone.
-- **Per-category motion and synthesized sound cues** (transform/opacity-only animation, with a sound switch).
+- **Short motion and synthesized sound cues**: one thing moves at a time, nothing loops, and motion can be set to full, light or off.
 - **PS4/PS5 HDMI input page** that reads Android's input status and lets you map ports.
 - **Google speech input** for voice search.
 
@@ -37,9 +47,10 @@ One WebView renders local pages; `bravia/prepare.py` patches them for TV and `bu
 
 | Metric | Result |
 |---|---|
-| Hub (8 category searches) | 7.8% janky frames, median frame 18 ms |
-| TV browser | 2.7% janky frames after the pointer rewrite (89% before) |
-| Cold start / warm start | 1.2 s / 0.14 s |
+| Moving through a section (0.7, 8 presses, median of 3 runs) | 7% (F1) to 17% (Home) janky frames; NBA 23% of only 26 frames |
+| For scale, same TV | one moving box on a black page about 18%, Android Settings 18-19%, Google TV home 45-50% |
+| TV browser | 2.7% janky frames after the pointer rewrite in 0.6 (89% before); 19% while scrolling a long Wikipedia page |
+| Cold start | about 1.1 s |
 | Ranker tests | 22 passing |
 | UI harness | 53 layouts, 0 console errors in the headless audit |
 

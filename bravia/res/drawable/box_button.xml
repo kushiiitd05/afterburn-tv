@@ -1,0 +1,6 @@
+<inset xmlns:android="http://schemas.android.com/apk/res/android" android:insetTop="4dp" android:insetBottom="4dp" android:insetLeft="3dp" android:insetRight="3dp">
+  <selector>
+    <item android:state_focused="true"><shape><solid android:color="#ffdd3a"/><corners android:radius="5dp"/></shape></item>
+    <item><shape><solid android:color="#00000000"/><corners android:radius="5dp"/></shape></item>
+  </selector>
+</inset>

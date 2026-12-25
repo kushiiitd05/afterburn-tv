@@ -65,6 +65,7 @@ window.audioState=enabled=>{
 window.audioState(false)
 window.pressSelect=()=>{
  const el=document.activeElement
+ window.__pressed=el
  if(el===q)return 'keyboard'
  if(el===$('#mic'))return 'voice'
  if(el===soundSwitch)return 'audio'
@@ -81,6 +82,9 @@ document.addEventListener('keydown',e=>{
 })
 // After the Android view regains focus the page can land on the logo; start on the page's main action instead.
 window.tvInitFocus=()=>{
+ // Android puts focus on the first control when the window comes back; return to the one that was pressed.
+ const pressed=window.__pressed;window.__pressed=null
+ if(pressed?.isConnected&&(!modal.open||modal.contains(pressed)))return pressed.focus({preventScroll:!modal.open})
  if(modal.open)return
  const a=document.activeElement
  if(a&&a!==document.body&&!a.closest('.brand'))return

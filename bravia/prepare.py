@@ -21,7 +21,7 @@ for part,area in [('edition','assets'),('fusion','art')]:
   s=f.read_text()
   if f.name=='index.html':
    tv='tv-home.js' if part=='edition' else 'tv-find.js'
-   scripts=[tv] if part=='edition' else ['app-command.js',tv,'tv-focus.js','tv-search.js']
+   scripts=[tv,'tv-ring.js'] if part=='edition' else ['app-command.js',tv,'tv-focus.js','tv-search.js','tv-wall.js','tv-motion.js','tv-ring.js']
    s=s.replace('</body>',''.join(f'<script src="{x}"></script>' for x in scripts)+'</body>')
    for x in scripts:shutil.copyfile(root/x,block/x)
    s=s.replace("Voice search demo","Google voice search")
@@ -38,6 +38,9 @@ for part,area in [('edition','assets'),('fusion','art')]:
   elif f.name=='find.js':
    s=s.replace("q.value=term||target.title||''","q.value=''").replace('q.focus();q.select()', 'q.focus()').replace("$('#info').textContent='Local illustrations  /  No YouTube results fetched'", "$('#info').textContent='YouTube  /  Suggested searches'")
    s=s.replace("go(nav.includes(initial[0])?", "go(initial[0]==='Search'?'Empty':nav.includes(initial[0])?")
+   # tv-wall.js starts the page, after every TV override has loaded.
+   assert "\ngo(initial[0]===" in s and "if(initial[2]==='config')config()" in s
+   s=s.replace("\ngo(initial[0]===","\nwindow.tvStart=()=>{\ngo(initial[0]===").replace("if(initial[2]==='config')config()","if(initial[2]==='config')config()\n}")
    s=s.replace("Music:5,Movies:12","Music:tracks.length,Movies:films.length").replace("idx&&has(/live action/)","idx&&has(/live action|2023/)")
    s=s.replace("if(a&&state.type==='Music')","if(a?.dataset.track&&state.type==='Music')")
    s=s.replace("preview only","local").replace("Local picks  /  IMDb ratings  /  Web links","Ranked here  /  IMDb ratings  /  Check availability")

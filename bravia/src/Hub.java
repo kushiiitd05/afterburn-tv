@@ -38,7 +38,7 @@ import org.json.JSONObject;
 /** Local UI only. No JS bridge, account access or HDMI control. */
 public final class Hub extends Activity {
     static final String HOST="appassets.androidplatform.net";
-    static final String START="https://"+HOST+"/edition/index.html";
+    static final String START="https://"+HOST+"/fusion/index.html?home#Home";
     TvApps launcher;
     boolean startingSearch,delivering;
     private final java.util.concurrent.ExecutorService worker=java.util.concurrent.Executors.newSingleThreadExecutor();
@@ -362,6 +362,8 @@ public final class Hub extends Activity {
             new AlertDialog.Builder(this).setTitle(u.getHost()).setMessage("External page · Scan on your phone to review the link. Ads and spoilers may appear.").setView(image).setNegativeButton("Back",null).show();
         }catch(Exception ex){Toast.makeText(this,"Open "+u.getHost()+" on your phone.",Toast.LENGTH_SHORT).show();}
     }
+    private boolean moving;
+    private long lastMove;
     @Override public boolean dispatchKeyEvent(KeyEvent e){
         int k=e.getKeyCode();
         if(k==KeyEvent.KEYCODE_SEARCH){
@@ -386,9 +388,12 @@ public final class Hub extends Activity {
         }
         if(w!=null&&k>=KeyEvent.KEYCODE_DPAD_UP&&k<=KeyEvent.KEYCODE_DPAD_RIGHT){
             if(e.getAction()==KeyEvent.ACTION_DOWN){
-                if(e.getRepeatCount()>0&&e.getRepeatCount()%3!=0)return true;
                 boolean tick=e.getRepeatCount()==0;
+                // Held key: step as fast as the page keeps up, never queue moves behind a slow one.
+                if(!tick&&(moving||e.getEventTime()-lastMove<95))return true;
+                moving=true;lastMove=e.getEventTime();
                 w.evaluateJavascript("window.tvMove && window.tvMove("+k+")",result->{
+                    moving=false;
                     if(tick&&"true".equals(result))playCue("focus");
                 });
             }
